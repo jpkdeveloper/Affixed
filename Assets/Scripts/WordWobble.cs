@@ -5,16 +5,29 @@ using TMPro;
 
 public class WordWobble : MonoBehaviour
 {
-    public TMP_Text tmp;
-    public float sineSpeed = 2;
-    public float cosSpeed = 2;
+    private enum WobbleType
+    {
+        Bouncing,
+        Wiggling
+    }
 
+    private void Awake()
+    {
+        tmp = GetComponent<TMP_Text>();
+    }
+
+    TMP_Text tmp;
     Mesh mesh;
-
     Vector3[] vertices;
     readonly List<TMP_CharacterInfo> charInfo = new();
 
-    public Gradient gradient;
+    [SerializeField] WobbleType wobbleType;
+    [SerializeField] float sineFrequency = 2;
+    [SerializeField] float ampitude = 10;
+
+    [SerializeField] bool hasMovingGradient;
+    [SerializeField] Gradient gradient;
+    [SerializeField] float gradientFrequency = 2;
 
     // Start is called before the first frame update
     void Start()
@@ -47,14 +60,16 @@ public class WordWobble : MonoBehaviour
 
         for (int i = 0; i < charInfo.Count; i++)
         {
-            Vector3 offset = Wobble(Time.time + i);
-
+            Vector3 offset = Wobble(Time.time + (i*2));
             int index = charInfo[i].vertexIndex;
 
-            colors[index] = gradient.Evaluate(Mathf.Repeat(Time.time + vertices[index].x * 0.001f, 2f));
-            colors[index + 1] = gradient.Evaluate(Mathf.Repeat(Time.time + vertices[index + 1].x * 0.001f, 2f));
-            colors[index + 2] = gradient.Evaluate(Mathf.Repeat(Time.time + vertices[index + 2].x * 0.001f, 2f));
-            colors[index + 3] = gradient.Evaluate(Mathf.Repeat(Time.time + vertices[index + 3].x * 0.001f, 2f));
+            if (hasMovingGradient)
+            {
+                colors[index] = gradient.Evaluate(Mathf.Repeat(Time.time + vertices[index].x * 0.001f, gradientFrequency));
+                colors[index + 1] = gradient.Evaluate(Mathf.Repeat(Time.time + vertices[index + 1].x * 0.001f, gradientFrequency));
+                colors[index + 2] = gradient.Evaluate(Mathf.Repeat(Time.time + vertices[index + 2].x * 0.001f, gradientFrequency));
+                colors[index + 3] = gradient.Evaluate(Mathf.Repeat(Time.time + vertices[index + 3].x * 0.001f, gradientFrequency));
+            }
 
             vertices[index] += offset;
             vertices[index + 1] += offset;
@@ -70,6 +85,11 @@ public class WordWobble : MonoBehaviour
 
     Vector2 Wobble(float time)
     {
-        return new Vector2(Mathf.Sin(time * sineSpeed), Mathf.Cos(time * cosSpeed));
+        if (wobbleType == WobbleType.Bouncing)
+        {
+            return new Vector2(0, Mathf.Abs(Mathf.Sin(time * sineFrequency) * ampitude));
+        }
+
+        else return new Vector2(0, Mathf.Sin(time * sineFrequency) * ampitude);
     }
 }
