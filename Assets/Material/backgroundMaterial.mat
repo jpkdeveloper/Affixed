@@ -20,7 +20,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: backgroundScroll
+  m_Name: backgroundMaterial
   m_Shader: {fileID: -6465566751694194690, guid: 4d0306a3881793c488956b4cfaea374c, type: 3}
   m_ValidKeywords: []
   m_InvalidKeywords: []
@@ -93,6 +93,7 @@ Material:
     - _SrcBlend: 1
     - _UVSec: 0
     - _ZWrite: 1
+    - _alpha: 1
     m_Colors:
     - _Color: {r: 0.61, g: 0.809, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
