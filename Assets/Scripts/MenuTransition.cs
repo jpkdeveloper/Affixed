@@ -5,14 +5,14 @@ using UnityEngine.EventSystems;
 public class MenuTransition : MonoBehaviour
 {
     CanvasGroup group;
-    float fadeInTime = 0.35f;
-    float fadeOutTime = 0.35f;
+    float fadeInTime = 0.4f;
+    float fadeOutTime = 0.40f;
 
 
     private void OnValidate()
     {
-           fadeInTime = 0.35f;
-           fadeOutTime = 0.35f;
+           fadeInTime = 0.4f;
+           fadeOutTime = 0.40f;
            group = GetComponent<CanvasGroup>();
     }
 
