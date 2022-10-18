@@ -22,17 +22,24 @@ public class GameModeController : MonoBehaviour
     [SerializeField] private TMP_Text modeText;
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text timeText;
-    [SerializeField] private TMP_Text remainingText;
-    [SerializeField] private TMP_Text substringText;
+    [SerializeField] private TMP_Text remainingSubstringText;
+    [SerializeField] private TMP_Text displayedSubstringText;
     [SerializeField] private TMP_InputField inputTextField;
 
     private TouchScreenKeyboard keyboard;
     private bool isPlaying = false;
-    public bool hasInput = false;
-
-    private string inputString;
+    private bool hasInput = false;
 
     private float timeRemaining;
+    private int substringsRemaining;
+
+    private SubstringData substringData;
+
+    public bool HasInput
+    {
+        get { return hasInput; }
+        set { hasInput = value; }
+    }
 
     private int minAnswerCount = 150;
     private System.Random rng;
@@ -70,14 +77,14 @@ public class GameModeController : MonoBehaviour
 
     public void InitMode(GameModeSO gameMode)
     {
+        substringsRemaining = gameMode.MaxStrings;
         timeRemaining = gameMode.MaxTime;
         timeText.text = "Time: " + timeRemaining;
         modeText.text = gameMode.ModeName;
         scoreText.text = "Score: 0";
-        remainingText.text = "To Go: 0";
-        substringText.text = "_";
-        inputTextField.text = "Click Here";
-        inputString = "";
+        remainingSubstringText.text = "To Go: " + substringsRemaining;
+        displayedSubstringText.text = "_";
+        inputTextField.text = "";
     }
 
     public IEnumerator ModeStart()
@@ -85,31 +92,30 @@ public class GameModeController : MonoBehaviour
         //keyboard.active = true;
 
         isPlaying = true;
-        float countDown = 4;
-
-        SubstringData substringData = substringDataList[rng.Next(substringDataList.Count)];
-
-        Debug.LogFormat("Input words containing: '{0}'", substringData.Substring);
-        Debug.LogFormat("Possible answers: '{0}'", substringData.AnswerCount);
-
-        HashSet<string> inputAnswers = new();
         int score = 0;
 
-        //count down before mode starts
+        float countDown = 4;
         while ((int)countDown > 0)
         {
             countDown -= Time.deltaTime;
-            substringText.text = ((int)countDown).ToString();
+            displayedSubstringText.text = ((int)countDown).ToString();
 
             yield return null;
         }
 
-        //inputTextField.ActivateInputField();
-        substringText.text = substringData.Substring;
+
+        substringData = substringDataList[rng.Next(substringDataList.Count)];
+        StartCoroutine(WordTransition());
+
+
+        Debug.LogFormat("Input words containing: '{0}'", substringData.Substring);
+        Debug.LogFormat("Possible answers: '{0}'", substringData.AnswerCount);
         scoreText.text = string.Format("Score: {0}", score.ToString());
+        HashSet<string> inputAnswers = new();
+
 
         //write most of the game mode in this while loop
-        while (timeRemaining > 0)
+        while (timeRemaining > 0 || substringsRemaining > 0)
         {
             inputTextField.ActivateInputField();
             if (hasInput)
@@ -134,6 +140,9 @@ public class GameModeController : MonoBehaviour
                     inputAnswers.Add(input);
                     score++;
                     scoreText.text = string.Format("Score: {0}", score.ToString());
+
+                    substringData = substringDataList[rng.Next(substringDataList.Count)];
+                    StartCoroutine(WordTransition());
                 }
                 else
                 {
@@ -142,6 +151,8 @@ public class GameModeController : MonoBehaviour
             }
 
             timeRemaining -= Time.deltaTime;
+
+            //use string builder here
             timeText.text = "Time: " + ((int)timeRemaining).ToString();
             yield return null;
         }
@@ -159,10 +170,32 @@ public class GameModeController : MonoBehaviour
         isPlaying = false;
     }
 
-    public void InputEvent()
+    public IEnumerator WordTransition()
     {
-        hasInput = true;
-        Debug.Log("EVENT CHECK");
+
+        float counter = 0;
+
+        while (counter < 0.3f)
+        {
+            displayedSubstringText.alpha = Mathf.Lerp(1f, 0f, (counter / 0.3f));
+
+            counter += Time.deltaTime;
+
+            yield return null;
+        }
+
+        displayedSubstringText.text = substringData.Substring;
+
+        counter = 0;
+
+        while (counter < 0.3f)
+        {
+            displayedSubstringText.alpha = Mathf.Lerp(0f, 1f, (counter / 0.3f));
+
+            counter += Time.deltaTime;
+
+            yield return null;
+        }
     }
 
 }
