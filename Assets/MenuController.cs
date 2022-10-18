@@ -63,16 +63,16 @@ public class MenuController : MonoBehaviour
 
     public IEnumerator Transition(GroupComposition currentGroup,
                                   GroupComposition nextGroup,
-                                  GameModeSO modeTransition = null)
+                                  GameModeSO gameModeTransition = null)
     {
         Color nextColor;
 
-        if (modeTransition == null)
+        if (gameModeTransition == null)
         {
             nextColor = DefaultColorScheme;
         }
 
-        else nextColor = modeTransition.Color;
+        else nextColor = gameModeTransition.Color;
 
 
         float progress = 0;
@@ -95,9 +95,9 @@ public class MenuController : MonoBehaviour
         currentGroup.CanvasGroup.alpha = 0;
         progress = 0;
 
-        if (modeTransition != null)
+        if (gameModeTransition != null)
         {
-            GameModeController.Instance.InitMode(modeTransition);
+            GameModeController.Instance.InitMode(gameModeTransition);
             GameModeController.Instance.StartCoroutine(GameModeController.Instance.ModeStart());
         }
 

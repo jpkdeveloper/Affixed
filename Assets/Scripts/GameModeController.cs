@@ -17,18 +17,17 @@ public class GameModeController : MonoBehaviour
 
     private TouchScreenKeyboard keyboard;
     private bool isPlaying = false;
-    private bool hasInput = false;
+    public bool hasInput = false;
 
     private string inputString;
 
 
-    private int timeRemaining;
+    private float timeRemaining;
 
     private void Awake()
     {
         //keyboard = TouchScreenKeyboard.Open(inputText.text, TouchScreenKeyboardType.Default, false, false, false, false);
         //keyboard.active = false;
-
 
         if (Instance != null && Instance != this)
         {
@@ -47,8 +46,8 @@ public class GameModeController : MonoBehaviour
     public void InitMode(GameModeSO gameMode)
     {
         timeRemaining = gameMode.MaxTime;
+        timeText.text = "Time: " + timeRemaining;
         modeText.text = gameMode.ModeName;
-        timeText.text = "Time: 0";
         scoreText.text = "Score: 0";
         remainingText.text = "To Go: 0";
         substringText.text = "_";
@@ -82,10 +81,11 @@ public class GameModeController : MonoBehaviour
                 hasInput = false;
             }
 
+            timeRemaining -= Time.deltaTime;
+            timeText.text = "Time: " + ((int)timeRemaining).ToString();
             yield return null;
         }
 
-        Debug.Log(TouchScreenKeyboard.visible);
         ExitMode();
         yield break;
     }
@@ -97,9 +97,10 @@ public class GameModeController : MonoBehaviour
         isPlaying = false;
     }
 
-    public void StringInput(string str)
+    public void InputEvent()
     {
-        inputString = str;
         hasInput = true;
+        Debug.Log("EVENT CHECK");
     }
+
 }

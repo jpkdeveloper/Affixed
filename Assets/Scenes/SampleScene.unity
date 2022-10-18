@@ -2321,7 +2321,19 @@ MonoBehaviour:
   m_CharacterLimit: 0
   m_OnEndEdit:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: InputEvent
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   m_OnSubmit:
     m_PersistentCalls:
       m_Calls: []
@@ -2676,6 +2688,7 @@ MonoBehaviour:
   remainingText: {fileID: 859356756}
   substringText: {fileID: 458448767647030273}
   inputTextField: {fileID: 843540828}
+  hasInput: 0
 --- !u!1 &888536346
 GameObject:
   m_ObjectHideFlags: 0
@@ -3617,7 +3630,7 @@ MonoBehaviour:
   m_fontSizeBase: 145
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 10
+  m_fontSizeMin: 120
   m_fontSizeMax: 120
   m_fontStyle: 0
   m_HorizontalAlignment: 2
