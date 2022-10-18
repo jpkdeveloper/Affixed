@@ -12,8 +12,9 @@ public class ButtonEvent : MonoBehaviour, IPointerClickHandler
     [SerializeField]
     private CanvasGroup transitionGroup;
 
+    [Header("Optional")]
     [SerializeField]
-    private Color nextColor;
+    private GameModeSO modeTransition;
 
 
     public void OnPointerClick(PointerEventData eventData)
@@ -22,6 +23,6 @@ public class ButtonEvent : MonoBehaviour, IPointerClickHandler
         MenuController.Instance.StartCoroutine(
             MenuController.Instance.Transition(MenuController.Instance.groupDict[currentGroup],
             MenuController.Instance.groupDict[transitionGroup],
-            nextColor));
+            modeTransition));
     }
 }

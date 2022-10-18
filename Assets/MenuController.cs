@@ -30,16 +30,7 @@ public class MenuController : MonoBehaviour
     [SerializeField]
     private List<GroupComposition> groupComps;
 
-
     public Dictionary<CanvasGroup, GroupComposition> groupDict = new();
-
-    //private void OnValidate()
-    //{
-    //    foreach(GroupComposition groupComp in groupComps)
-    //    {
-    //        groupComp.Images = groupComp.CanvasGroup.GetComponentsInChildren<Image>();
-    //    }
-    //}
 
 
     private void Awake()
@@ -72,8 +63,17 @@ public class MenuController : MonoBehaviour
 
     public IEnumerator Transition(GroupComposition currentGroup,
                                   GroupComposition nextGroup,
-                                  Color nextColor)
+                                  GameModeSO modeTransition = null)
     {
+        Color nextColor;
+
+        if (modeTransition == null)
+        {
+            nextColor = DefaultColorScheme;
+        }
+
+        else nextColor = modeTransition.Color;
+
 
         float progress = 0;
         currentGroup.CanvasGroup.blocksRaycasts = false;
@@ -94,6 +94,12 @@ public class MenuController : MonoBehaviour
 
         currentGroup.CanvasGroup.alpha = 0;
         progress = 0;
+
+        if (modeTransition != null)
+        {
+            GameModeController.Instance.InitMode(modeTransition);
+            GameModeController.Instance.StartCoroutine(GameModeController.Instance.ModeStart());
+        }
 
         while (progress < fadeInTime)
         {
@@ -119,6 +125,7 @@ public class MenuController : MonoBehaviour
         currentColor = nextColor;
         nextGroup.CanvasGroup.alpha = 1;
         nextGroup.CanvasGroup.blocksRaycasts = true;
+
         yield break;
     }
 }

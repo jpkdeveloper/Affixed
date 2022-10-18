@@ -20,7 +20,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: M_Panel1 1
+  m_Name: M_Panel1
   m_Shader: {fileID: -6465566751694194690, guid: 5c44c7c39a7fe8042bf482a4658adeaf, type: 3}
   m_ValidKeywords: []
   m_InvalidKeywords: []
