@@ -63,16 +63,16 @@ public class MenuController : MonoBehaviour
 
     public IEnumerator Transition(GroupComposition currentGroup,
                                   GroupComposition nextGroup,
-                                  GameModeSO gameModeTransition = null)
+                                  GameModeSO gameMode = null)
     {
         Color nextColor;
 
-        if (gameModeTransition == null)
+        if (gameMode == null)
         {
             nextColor = DefaultColorScheme;
         }
 
-        else nextColor = gameModeTransition.Color;
+        else nextColor = gameMode.Color;
 
 
         float progress = 0;
@@ -95,17 +95,17 @@ public class MenuController : MonoBehaviour
         currentGroup.CanvasGroup.alpha = 0;
         progress = 0;
 
-        if (gameModeTransition != null)
+        if (gameMode != null)
         {
-            GameModeController.Instance.InitMode(gameModeTransition);
-            GameModeController.Instance.StartCoroutine(GameModeController.Instance.ModeStart());
+            GameModeController.Instance.StartCoroutine(GameModeController.Instance.ModeStart(gameMode));
         }
 
         while (progress < fadeInTime)
         {
-
+            Debug.Log("HONK1");
             foreach (Image image in nextGroup.Images)
             {
+                Debug.Log("HONK2");
                 image.color = Color.Lerp(currentColor, nextColor, (progress / fadeInTime));
             }
 

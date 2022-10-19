@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: Casual
   m_EditorClassIdentifier: 
   modeName: Casual
-  maxTime: 30
+  maxTime: 10
+  maxStrings: 30
   color: {r: 0.55869526, g: 0.8773585, b: 0.56671196, a: 1}

@@ -19,19 +19,30 @@ public class GameModeController : MonoBehaviour
     // "Global" instance
     public static GameModeController Instance;
 
+    [Header("Locational Data")]
+    [SerializeField] private CanvasGroup gameGroup;
+    [SerializeField] private CanvasGroup resultGroup;
+    [SerializeField] private ExitModeButton exitButton;
+
+    [Header("Game Display Data")]
     [SerializeField] private TMP_Text modeText;
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text timeText;
-    [SerializeField] private TMP_Text remainingSubstringText;
-    [SerializeField] private TMP_Text displayedSubstringText;
+    [SerializeField] private TMP_Text substringText;
+    [SerializeField] private TMP_Text solvedText;
     [SerializeField] private TMP_InputField inputTextField;
+
+    [Header("Result Display Data")]
+    [SerializeField] private TMP_Text difficultyResult;
+    [SerializeField] private TMP_Text scoreResult;
+    [SerializeField] private TMP_Text wordsResult;
+    [SerializeField] private TMP_Text skipsResult;
 
     private TouchScreenKeyboard keyboard;
     private bool isPlaying = false;
     private bool hasInput = false;
 
-    private float timeRemaining;
-    private int substringsRemaining;
+    private readonly int maxChars = 24;
 
     private SubstringData substringData;
 
@@ -44,6 +55,10 @@ public class GameModeController : MonoBehaviour
     private int minAnswerCount = 150;
     private System.Random rng;
     List<SubstringData> substringDataList;
+
+    Task substringTask;
+    Task timerTask;
+    Task transitionTask;
 
     private void Awake()
     {
@@ -61,6 +76,8 @@ public class GameModeController : MonoBehaviour
             Instance = this;
         }
 
+        print("debug");
+
         rng = new();
         string jsonString = System.IO.File.ReadAllText("SubstringData/substrings_3.json");
         substringDataList = JsonConvert.DeserializeObject<List<SubstringData>>(jsonString);
@@ -75,49 +92,55 @@ public class GameModeController : MonoBehaviour
         }
     }
 
-    public void InitMode(GameModeSO gameMode)
+    public IEnumerator ModeStart(GameModeSO gameMode)
     {
-        substringsRemaining = gameMode.MaxStrings;
-        timeRemaining = gameMode.MaxTime;
-        timeText.text = "Time: " + timeRemaining;
-        modeText.text = gameMode.ModeName;
-        scoreText.text = "Score: 0";
-        remainingSubstringText.text = "To Go: " + substringsRemaining;
-        displayedSubstringText.text = "_";
-        inputTextField.text = "";
-    }
+        isPlaying = true;
+        exitButton.Refresh();
 
-    public IEnumerator ModeStart()
-    {
+        modeText.text = gameMode.ModeName;
+        timeText.text = "Time: " + gameMode.MaxTime;
+        scoreText.text = "Score: 0";
+        solvedText.text = "Solved: 0";
+        substringText.text = "";
+        inputTextField.text = "";
+
         //keyboard.active = true;
 
-        isPlaying = true;
         int score = 0;
+        int numSolved = 0;
+        int skips = 0;
+
+        print("HI");
 
         float countDown = 4;
         while ((int)countDown > 0)
         {
             countDown -= Time.deltaTime;
-            displayedSubstringText.text = ((int)countDown).ToString();
+            substringText.text = ((int)countDown).ToString();
 
             yield return null;
         }
 
-
-        substringData = substringDataList[rng.Next(substringDataList.Count)];
-        StartCoroutine(WordTransition());
-
+        substringTask = new(NewSubstring());
+        while(substringTask.Running) { yield return null; }
 
         Debug.LogFormat("Input words containing: '{0}'", substringData.Substring);
         Debug.LogFormat("Possible answers: '{0}'", substringData.AnswerCount);
         scoreText.text = string.Format("Score: {0}", score.ToString());
         HashSet<string> inputAnswers = new();
 
+        timerTask = new(GameTimer(gameMode.MaxTime));
 
-        //write most of the game mode in this while loop
-        while (timeRemaining > 0 || substringsRemaining > 0)
+        while (timerTask.Running)
         {
+            int numChars = inputTextField.textComponent.textInfo.characterCount;
             inputTextField.ActivateInputField();
+
+            if (numChars > maxChars)
+            {
+                inputTextField.text.Remove(maxChars - 1, numChars - (maxChars - 1));
+            }
+
             if (hasInput)
             {
                 hasInput = false;
@@ -130,10 +153,17 @@ public class GameModeController : MonoBehaviour
                     continue;
                 }
 
+                if (input == "?")
+                {
+                    substringTask = new(NewSubstring());
+                    skips++;
+                }
+
                 if (inputAnswers.Contains(input))
                 {
                     Debug.Log("DUPLICATE");
                 }
+
                 else if (substringData.Answers.Contains(input))
                 {
                     Debug.Log("YES");
@@ -141,61 +171,105 @@ public class GameModeController : MonoBehaviour
                     score++;
                     scoreText.text = string.Format("Score: {0}", score.ToString());
 
-                    substringData = substringDataList[rng.Next(substringDataList.Count)];
-                    StartCoroutine(WordTransition());
+                    numSolved++;
+                    solvedText.text = string.Format("Solved: {0}", numSolved.ToString());
+
+                    substringTask = new(NewSubstring());
+                    while (substringTask.Running) { yield return null; }
+
                 }
+
                 else
                 {
                     Debug.Log("NO");
                 }
             }
 
-            timeRemaining -= Time.deltaTime;
+            if(exitButton.IsExiting)
+            {
+                EndMode();
+                transitionTask = new(MenuController.Instance.Transition(
+                MenuController.Instance.groupDict[gameGroup],
+                MenuController.Instance.groupDict[exitButton.TransitionGroup]));
+                while (transitionTask.Running) { yield return null; }
 
-            //use string builder here
-            timeText.text = "Time: " + ((int)timeRemaining).ToString();
+                yield break;
+
+            }
+
             yield return null;
         }
 
-        Debug.LogFormat("Correct answers: {0}", inputAnswers.Count);
+        difficultyResult.text = gameMode.ModeName;
+        scoreResult.text = score.ToString();
+        wordsResult.text = numSolved.ToString();
+        skipsResult.text = skips.ToString();
 
-        ExitMode();
+        transitionTask = new(MenuController.Instance.Transition(
+            MenuController.Instance.groupDict[gameGroup],
+            MenuController.Instance.groupDict[resultGroup]));
+
+        while (transitionTask.Running) { yield return null; }
+
+        EndMode();
         yield break;
     }
 
-    public void ExitMode()
+    public void EndMode()
     {
         StopAllCoroutines();
-        //keyboard.active = false;
+        if(timerTask.Running)       timerTask.Stop();
+        if(substringTask.Running)   substringTask.Stop();
+        if(transitionTask.Running)  transitionTask.Stop();
+
+        //keyboard.active = false;;
         isPlaying = false;
     }
 
-    public IEnumerator WordTransition()
+    public IEnumerator NewSubstring()
     {
+        substringData = substringDataList[rng.Next(substringDataList.Count)];
 
         float counter = 0;
 
         while (counter < 0.3f)
         {
-            displayedSubstringText.alpha = Mathf.Lerp(1f, 0f, (counter / 0.3f));
+            substringText.alpha = Mathf.Lerp(1f, 0f, (counter / 0.3f));
 
             counter += Time.deltaTime;
 
             yield return null;
         }
 
-        displayedSubstringText.text = substringData.Substring;
+        substringText.text = substringData.Substring;
 
         counter = 0;
 
         while (counter < 0.3f)
         {
-            displayedSubstringText.alpha = Mathf.Lerp(0f, 1f, (counter / 0.3f));
+            substringText.alpha = Mathf.Lerp(0f, 1f, (counter / 0.3f));
 
             counter += Time.deltaTime;
 
             yield return null;
         }
+
+        yield break;
+    }
+
+    public IEnumerator GameTimer(float time)
+    {
+        while (time > 0)
+        {
+            time -= Time.deltaTime;
+
+            //use string builder here
+            timeText.text = "Time: " + ((int)time).ToString();
+
+            yield return null;
+        }
+
+        yield break;
     }
 
 }

@@ -7,22 +7,19 @@ using System;
 public class ButtonEvent : MonoBehaviour, IPointerClickHandler
 {
     [SerializeField]
-    private CanvasGroup currentGroup;
+    protected CanvasGroup currentGroup;
 
     [SerializeField]
-    private CanvasGroup transitionGroup;
+    protected CanvasGroup transitionGroup;
 
-    [Header("Optional")]
-    [SerializeField]
-    private GameModeSO modeTransition;
+    public CanvasGroup CurrentGroup => currentGroup;
+    public CanvasGroup TransitionGroup => transitionGroup;
 
-
-    public void OnPointerClick(PointerEventData eventData)
+    public virtual void OnPointerClick(PointerEventData eventData)
     {
 
         MenuController.Instance.StartCoroutine(
             MenuController.Instance.Transition(MenuController.Instance.groupDict[currentGroup],
-            MenuController.Instance.groupDict[transitionGroup],
-            modeTransition));
+            MenuController.Instance.groupDict[transitionGroup]));
     }
 }
