@@ -187,11 +187,13 @@ public class GameModeController : MonoBehaviour
 
             if(exitButton.IsExiting)
             {
-                EndMode();
+
                 transitionTask = new(MenuController.Instance.Transition(
                 MenuController.Instance.groupDict[gameGroup],
                 MenuController.Instance.groupDict[exitButton.TransitionGroup]));
                 while (transitionTask.Running) { yield return null; }
+
+                EndMode();
 
                 yield break;
 

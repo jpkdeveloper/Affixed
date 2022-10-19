@@ -102,10 +102,10 @@ public class MenuController : MonoBehaviour
 
         while (progress < fadeInTime)
         {
-            Debug.Log("HONK1");
+  
             foreach (Image image in nextGroup.Images)
             {
-                Debug.Log("HONK2");
+
                 image.color = Color.Lerp(currentColor, nextColor, (progress / fadeInTime));
             }
 

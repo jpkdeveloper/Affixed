@@ -3834,7 +3834,6 @@ MonoBehaviour:
     - {fileID: 458448767063535765}
     - {fileID: 9160076163752957510}
     - {fileID: 5573847720320140642}
-    - {fileID: 0}
   - CanvasGroup: {fileID: 622434444}
     Images:
     - {fileID: 1669505942}
@@ -5584,7 +5583,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0.000022888184, y: -0.00012207031}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1514264364
@@ -7713,8 +7712,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 50, y: 0}
-  m_SizeDelta: {x: 100, y: 50}
+  m_AnchoredPosition: {x: 25, y: 0}
+  m_SizeDelta: {x: 75, y: 25}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &1962274695
 MonoBehaviour:
