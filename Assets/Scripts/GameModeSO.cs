@@ -5,13 +5,13 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Game Mode")]
 public class GameModeSO : ScriptableObject
 {
-
+    [SerializeField] private int id;
     [SerializeField] private string modeName;
     [SerializeField] private int maxTime;
     [SerializeField] private Color color;
     [SerializeField] Gradient gradient;
 
-
+    public int ID => id;
     public string ModeName => modeName;
     public int MaxTime => maxTime;
     public Color Color => color;

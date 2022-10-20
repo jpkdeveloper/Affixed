@@ -20,12 +20,12 @@ public class GameModeController : MonoBehaviour
     // "Global" instance
     public static GameModeController Instance;
 
-    [Header("Locational Data")]
+    [Header("Transitional Data")]
     [SerializeField] private CanvasGroup gameGroup;
     [SerializeField] private CanvasGroup resultGroup;
     [SerializeField] private ExitModeButton exitButton;
 
-    [Header("Game Display Data")]
+    [Header("Game Display Elements")]
     [SerializeField] private TMP_Text modeText;
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text timeText;
@@ -33,15 +33,22 @@ public class GameModeController : MonoBehaviour
     [SerializeField] private TMP_Text solvedText;
     [SerializeField] private TMP_InputField inputTextField;
 
-    [Header("Result Display Data")]
+    [Header("Colorable Elements")]
+    [SerializeField] private List<Image> colorImages;
+    [SerializeField] private List<TMP_Text> colorText;
+
+    [Header("Game Results Data")]
     [SerializeField] private TMP_Text difficultyResult;
     [SerializeField] private TMP_Text scoreResult;
     [SerializeField] private TMP_Text wordsResult;
     [SerializeField] private TMP_Text skipsResult;
 
-    [Header("Colorable Elements")]
-    [SerializeField] private List<Image> colorImages;
-    [SerializeField] private List<TMP_Text> colorText;
+    [Header("Saved Scores Data")]
+    [SerializeField] private GameObject[] previousScoresArray;
+    [SerializeField] private TMP_Text casualTopScore;
+    [SerializeField] private TMP_Text normalTopScore;
+    [SerializeField] private TMP_Text advanceTopScore;
+
 
     public List<Image> ColorImages => colorImages;
     public List<TMP_Text> ColorText => colorText;
@@ -175,7 +182,10 @@ public class GameModeController : MonoBehaviour
                 {
                     Debug.Log("YES");
                     inputAnswers.Add(input);
-                    score++;
+
+                    int numLetters = input.Length - 3;
+
+                    score += numLetters;
                     scoreText.text = string.Format("Score: {0}", score.ToString());
 
                     numSolved++;
@@ -213,6 +223,41 @@ public class GameModeController : MonoBehaviour
         scoreResult.text = score.ToString();
         wordsResult.text = numSolved.ToString();
         skipsResult.text = skips.ToString();
+
+        //Top Score Insert
+        int tempInt;
+        switch (gameMode.ID)
+        {
+            case 1:
+                int.TryParse(casualTopScore.text, out tempInt);
+                if (tempInt < score)
+                casualTopScore.text = score.ToString();
+                break;
+            case 2:
+                int.TryParse(casualTopScore.text, out tempInt);
+                if (tempInt < score)
+                    normalTopScore.text = score.ToString();
+                break;
+            case 3:
+                int.TryParse(casualTopScore.text, out tempInt);
+                if (tempInt < score)
+                    advanceTopScore.text = score.ToString();
+                break;
+        }
+
+        //Previous Score Insert
+        var length = previousScoresArray.Length;
+        for (int i = (length - 2); i != -1; i--)
+        {
+            Debug.Log("Hello" + i);
+            var arr1 = previousScoresArray[i].GetComponentsInChildren<TMP_Text>();
+            var arr2 = previousScoresArray[i+1].GetComponentsInChildren<TMP_Text>();
+            arr2[0].text = new(arr1[0].text);
+            arr2[1].text = new(arr1[1].text);
+        }
+        var newScoreInsert = previousScoresArray[0].GetComponentsInChildren<TMP_Text>();
+        newScoreInsert[0].text = gameMode.ModeName;
+        newScoreInsert[1].text = score.ToString();
 
         transitionTask = new(MenuController.Instance.Transition(
             gameGroup,

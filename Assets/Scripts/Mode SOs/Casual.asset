@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d2ded4cf235d90b42b894e8859226cc1, type: 3}
   m_Name: Casual
   m_EditorClassIdentifier: 
+  id: 1
   modeName: Casual
   maxTime: 10
   color: {r: 0.55869526, g: 0.8773585, b: 0.56671196, a: 1}

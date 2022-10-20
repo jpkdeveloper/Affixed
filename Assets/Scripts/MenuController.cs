@@ -12,7 +12,6 @@ public class MenuController : MonoBehaviour
     public static MenuController Instance;
 
     public Color DefaultColorScheme;
-    public Gradient DefaultGradient;
     public Image DefaultBackground;
     private Color currentColor;
 
