@@ -3,22 +3,17 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using System;
+using TMPro;
 
 public class MenuController : MonoBehaviour
 {
 
     // "Global" instance
     public static MenuController Instance;
+
     public Color DefaultColorScheme;
+    public Gradient DefaultGradient;
     public Image DefaultBackground;
-
-    [Serializable]
-    public class GroupComposition
-    {
-        public CanvasGroup CanvasGroup;
-        public Image[] Images;
-    }
-
     private Color currentColor;
 
     [SerializeField]
@@ -26,12 +21,6 @@ public class MenuController : MonoBehaviour
 
     [SerializeField]
     float fadeOutTime = 0.40f;
-
-    [SerializeField]
-    private List<GroupComposition> groupComps;
-
-    public Dictionary<CanvasGroup, GroupComposition> groupDict = new();
-
 
     private void Awake()
     {
@@ -53,16 +42,8 @@ public class MenuController : MonoBehaviour
 
     }
 
-    private void Start()
-    {
-        foreach(GroupComposition group in groupComps)
-        {
-            groupDict.Add(group.CanvasGroup, group);
-        }
-    }
-
-    public IEnumerator Transition(GroupComposition currentGroup,
-                                  GroupComposition nextGroup,
+    public IEnumerator Transition(CanvasGroup currentGroup,
+                                  CanvasGroup nextGroup,
                                   GameModeSO gameMode = null)
     {
         Color nextColor;
@@ -76,55 +57,50 @@ public class MenuController : MonoBehaviour
 
 
         float progress = 0;
-        currentGroup.CanvasGroup.blocksRaycasts = false;
+        currentGroup.blocksRaycasts = false;
 
         while (progress < fadeOutTime)
         {
-            currentGroup.CanvasGroup.alpha = Mathf.Lerp(1f, 0f, (progress / fadeOutTime));
+            currentGroup.alpha = Mathf.Lerp(1f, 0f, (progress / fadeOutTime));
 
             progress += Time.deltaTime;
 
             yield return null;
         }
-
-        foreach (Image image in currentGroup.Images)
-        {
-            image.color = DefaultColorScheme;
-        }
-
-        currentGroup.CanvasGroup.alpha = 0;
-        progress = 0;
 
         if (gameMode != null)
         {
+            foreach (Image image in GameModeController.Instance.ColorImages)
+            {
+                image.color = gameMode.Color;
+            }
+
+            foreach (TMP_Text text in GameModeController.Instance.ColorText)
+            {
+                text.color = gameMode.Color;
+                text.gameObject.GetComponent<WordWobble>().Gradient = gameMode.Gradient;
+            }
+
             GameModeController.Instance.StartCoroutine(GameModeController.Instance.ModeStart(gameMode));
         }
 
+        currentGroup.alpha = 0;
+        progress = 0;
+
         while (progress < fadeInTime)
         {
-  
-            foreach (Image image in nextGroup.Images)
-            {
-
-                image.color = Color.Lerp(currentColor, nextColor, (progress / fadeInTime));
-            }
-
+               
             DefaultBackground.color = Color.Lerp(currentColor, nextColor, (progress / fadeInTime));
-            nextGroup.CanvasGroup.alpha = Mathf.Lerp(0f, 1f, (progress / fadeInTime));
+            nextGroup.alpha = Mathf.Lerp(0f, 1f, (progress / fadeInTime));
             progress += Time.deltaTime;
 
             yield return null;
-        }
-
-        foreach (Image image in nextGroup.Images)
-        {
-            image.color = nextColor;
         }
 
         DefaultBackground.color = nextColor;
         currentColor = nextColor;
-        nextGroup.CanvasGroup.alpha = 1;
-        nextGroup.CanvasGroup.blocksRaycasts = true;
+        nextGroup.alpha = 1;
+        nextGroup.blocksRaycasts = true;
 
         yield break;
     }

@@ -6,6 +6,7 @@ using Newtonsoft.Json;
 using System.IO;
 using System;
 using UnityEngine.Windows;
+using UnityEngine.UI;
 
 public class SubstringData
 {
@@ -37,6 +38,13 @@ public class GameModeController : MonoBehaviour
     [SerializeField] private TMP_Text scoreResult;
     [SerializeField] private TMP_Text wordsResult;
     [SerializeField] private TMP_Text skipsResult;
+
+    [Header("Colorable Elements")]
+    [SerializeField] private List<Image> colorImages;
+    [SerializeField] private List<TMP_Text> colorText;
+
+    public List<Image> ColorImages => colorImages;
+    public List<TMP_Text> ColorText => colorText;
 
     private TouchScreenKeyboard keyboard;
     private bool isPlaying = false;
@@ -95,7 +103,6 @@ public class GameModeController : MonoBehaviour
     public IEnumerator ModeStart(GameModeSO gameMode)
     {
         isPlaying = true;
-        exitButton.Refresh();
 
         modeText.text = gameMode.ModeName;
         timeText.text = "Time: " + gameMode.MaxTime;
@@ -110,8 +117,6 @@ public class GameModeController : MonoBehaviour
         int numSolved = 0;
         int skips = 0;
 
-        print("HI");
-
         float countDown = 4;
         while ((int)countDown > 0)
         {
@@ -120,6 +125,8 @@ public class GameModeController : MonoBehaviour
 
             yield return null;
         }
+
+        //exitButton.Refresh();
 
         substringTask = new(NewSubstring());
         while(substringTask.Running) { yield return null; }
@@ -153,13 +160,13 @@ public class GameModeController : MonoBehaviour
                     continue;
                 }
 
-                if (input == "?")
+                else if (input.Contains("?"))
                 {
                     substringTask = new(NewSubstring());
                     skips++;
                 }
 
-                if (inputAnswers.Contains(input))
+                else if (inputAnswers.Contains(input))
                 {
                     Debug.Log("DUPLICATE");
                 }
@@ -185,19 +192,19 @@ public class GameModeController : MonoBehaviour
                 }
             }
 
-            if(exitButton.IsExiting)
-            {
+            //if(exitButton.IsExiting)
+            //{
 
-                transitionTask = new(MenuController.Instance.Transition(
-                MenuController.Instance.groupDict[gameGroup],
-                MenuController.Instance.groupDict[exitButton.TransitionGroup]));
-                while (transitionTask.Running) { yield return null; }
+            //    transitionTask = new(MenuController.Instance.Transition(
+            //    gameGroup,
+            //    exitButton.TransitionGroup));
+            //    while (transitionTask.Running) { yield return null; }
 
-                EndMode();
+            //    EndMode();
 
-                yield break;
+            //    yield break;
 
-            }
+            //}
 
             yield return null;
         }
@@ -208,8 +215,8 @@ public class GameModeController : MonoBehaviour
         skipsResult.text = skips.ToString();
 
         transitionTask = new(MenuController.Instance.Transition(
-            MenuController.Instance.groupDict[gameGroup],
-            MenuController.Instance.groupDict[resultGroup]));
+            gameGroup,
+            resultGroup));
 
         while (transitionTask.Running) { yield return null; }
 

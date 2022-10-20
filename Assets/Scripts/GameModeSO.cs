@@ -8,13 +8,14 @@ public class GameModeSO : ScriptableObject
 
     [SerializeField] private string modeName;
     [SerializeField] private int maxTime;
-    [SerializeField] private int maxStrings;
     [SerializeField] private Color color;
+    [SerializeField] Gradient gradient;
+
 
     public string ModeName => modeName;
     public int MaxTime => maxTime;
-    public int MaxStrings => maxStrings;
     public Color Color => color;
+    public Gradient Gradient => gradient;
 
 
     //add difficulty to the game mode somehow in here

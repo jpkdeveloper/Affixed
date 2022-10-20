@@ -17,9 +17,8 @@ public class ButtonEvent : MonoBehaviour, IPointerClickHandler
 
     public virtual void OnPointerClick(PointerEventData eventData)
     {
-
         MenuController.Instance.StartCoroutine(
-            MenuController.Instance.Transition(MenuController.Instance.groupDict[currentGroup],
-            MenuController.Instance.groupDict[transitionGroup]));
+            MenuController.Instance.Transition(currentGroup,
+            transitionGroup));
     }
 }

@@ -29,6 +29,12 @@ public class WordWobble : MonoBehaviour
     [SerializeField] Gradient gradient;
     [SerializeField] float gradientFrequency = 2;
 
+    public Gradient Gradient
+    {
+        get { return gradient; }
+        set { gradient = value; }
+    }
+
     // Start is called before the first frame update
     void Start()
     {
