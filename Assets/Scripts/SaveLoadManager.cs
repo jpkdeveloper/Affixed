@@ -3,10 +3,10 @@ using System.IO;
 
 public static class SaveLoadManager
 {
-    public static SaveData CurrentSaveData = new();
+    public static SaveData saveData = new();
 
     public const string SaveDirectory = "/data/";
-    public const string FileName = "scores.txt";
+    public const string FileName = "scores.json";
 
     static readonly string fullPath;
     static readonly string directory;
@@ -26,17 +26,14 @@ public static class SaveLoadManager
             Save();
         }
 
-        LoadGame();
-
-        GameModeController.Instance.SaveData = CurrentSaveData;
-        GameModeController.Instance.UpdateScoresPage();
+        Debug.Log(fullPath);
     }
 
     public static bool Save()
     {
-        string json = JsonUtility.ToJson(CurrentSaveData, true);
+        string json = JsonUtility.ToJson(saveData, true);
 
-        File.WriteAllText(directory + FileName, json);
+        File.WriteAllText(fullPath, json);
 
         //GUIUtility.systemCopyBuffer = dir + FileName;
 
@@ -60,7 +57,7 @@ public static class SaveLoadManager
             return false;
         }
 
-        CurrentSaveData = tempData;
+        saveData = tempData;
         return true;
     }
 }

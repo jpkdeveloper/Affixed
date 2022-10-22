@@ -1,20 +1,13 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[System.Serializable]
 public class SaveData
 {
-    public Tuple<string, int, int, int> casualTopScore;
-    public Tuple<string, int, int, int> normalTopScore;
-    public Tuple<string, int, int, int> advanceTopScore;
+    public ScoreTuple casualTopScore = new("Casual", 0, 0, 0);
+    public ScoreTuple normalTopScore = new("Normal", 0, 0, 0);
+    public ScoreTuple advanceTopScore = new("Advance", 0, 0, 0);
 
-    public Tuple<string, int, int, int>[] previousScores = new[] {
-        Tuple.Create("None", 0, 0, 0),
-        Tuple.Create("None", 0, 0, 0),
-        Tuple.Create("None", 0, 0, 0),
-        Tuple.Create("None", 0, 0, 0),
-        Tuple.Create("None", 0, 0, 0),
-        Tuple.Create("None", 0, 0, 0),
-        };
+    public ScoreTuple[] previousScores = new ScoreTuple[6];
 }
