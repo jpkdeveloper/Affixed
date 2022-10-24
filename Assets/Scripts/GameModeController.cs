@@ -7,6 +7,7 @@ using System.IO;
 using System;
 using UnityEngine.Windows;
 using UnityEngine.UI;
+using System.Numerics;
 
 public class SubstringData
 {
@@ -49,6 +50,13 @@ public class GameModeController : MonoBehaviour
     [SerializeField] private GameObject casualTopScoreDisplay;
     [SerializeField] private GameObject normalTopScoreDisplay;
     [SerializeField] private GameObject advanceTopScoreDisplay;
+
+    public BigInteger bigInt = 1;
+    public int BigInt
+    {
+        get { return (int)bigInt; }
+        set { bigInt = value; }
+    }
 
 
     public List<Image> ColorImages => colorImages;
@@ -160,7 +168,8 @@ public class GameModeController : MonoBehaviour
 
             if (numChars > maxChars)
             {
-                inputTextField.text.Remove(maxChars - 1, numChars - (maxChars - 1));
+                //buggy
+                //inputTextField.text.Remove(maxChars - 1, numChars - (maxChars - 1));
             }
 
             if (hasInput)
