@@ -7,6 +7,6 @@ public class JsonLoader : MonoBehaviour
     public SubstringStorageSO targetSO;
     void Awake()
     {
-        targetSO.LoadDataFromJson();
+        //targetSO.LoadDataFromJson();
     }
 }

@@ -8,6 +8,7 @@ using System;
 using UnityEngine.Windows;
 using UnityEngine.UI;
 using System.Numerics;
+using System.Threading.Tasks;
 
 public class GameModeController : MonoBehaviour
 {
@@ -54,7 +55,6 @@ public class GameModeController : MonoBehaviour
         set { bigInt = value; }
     }
 
-
     public List<Image> ColorImages => colorImages;
     public List<TMP_Text> ColorText => colorText;
 
@@ -66,12 +66,13 @@ public class GameModeController : MonoBehaviour
 
     private int minAnswerCount = 150;
     private System.Random rng;
+    private Task<bool> loadSubstringsTask;
 
     Task substringTask;
     Task timerTask;
     Task transitionTask;
 
-    List<SubstringData> substringList;
+    //List<SubstringData> substringList;
     SubstringData currentSubstring;
 
     private bool hasInput = false;
@@ -83,16 +84,10 @@ public class GameModeController : MonoBehaviour
 
     string[] comments = new string[] {"Nice! ","Great! ","Awesome! ","Amazing! ","Cool! ","Superb! ","Terrific! "};
 
-    private void OnValidate()
-    {
-        substringList = substringSO.SubstringList;
-    }
-
     private void Awake()
     {
         //keyboard = TouchScreenKeyboard.Open(inputText.text, TouchScreenKeyboardType.Default, false, false, false, false);
         //keyboard.active = false;
-
 
         if (Instance != null && Instance != this)
         {
@@ -111,6 +106,11 @@ public class GameModeController : MonoBehaviour
         rng = new();
     }
 
+    private void Start()
+    {
+        loadSubstringsTask = substringSO.LoadDataFromJson();
+    }
+
     public IEnumerator ModeStart(GameModeSO gameMode)
     {
         isPlaying = true;
@@ -122,6 +122,8 @@ public class GameModeController : MonoBehaviour
         substringText.text = "";
         inputTextField.text = "";
         scoreEarnedText.text = "Ready?";
+
+        yield return new WaitUntil(() => loadSubstringsTask.IsCompleted);
 
         //keyboard.active = true;
 
@@ -293,7 +295,7 @@ public class GameModeController : MonoBehaviour
 
     public IEnumerator NewSubstring()
     {
-        currentSubstring = substringList[rng.Next(substringList.Count)];
+        currentSubstring = substringSO.SubstringList[rng.Next(substringSO.SubstringList.Count)];
 
         float counter = 0;
 
