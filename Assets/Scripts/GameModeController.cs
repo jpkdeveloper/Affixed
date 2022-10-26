@@ -9,17 +9,13 @@ using UnityEngine.Windows;
 using UnityEngine.UI;
 using System.Numerics;
 
-public class SubstringData
-{
-    public string Substring { get; set; }
-    public int AnswerCount { get; set; }
-    public List<string> Answers { get; set; }
-}
-
 public class GameModeController : MonoBehaviour
 {
     // "Global" instance
     public static GameModeController Instance;
+
+    [Header("Substring Datafile")]
+    [SerializeField] private SubstringStorageSO substringSO;
 
     [Header("Transitional Data")]
     [SerializeField] private CanvasGroup gameGroup;
@@ -68,15 +64,15 @@ public class GameModeController : MonoBehaviour
     private readonly int maxChars = 24;
     private readonly int maxScores = 6;
 
-    private SubstringData substringData;
-
     private int minAnswerCount = 150;
     private System.Random rng;
-    List<SubstringData> substringDataList;
 
     Task substringTask;
     Task timerTask;
     Task transitionTask;
+
+    List<SubstringData> substringList;
+    SubstringData currentSubstring;
 
     private bool hasInput = false;
     public bool HasInput
@@ -87,10 +83,16 @@ public class GameModeController : MonoBehaviour
 
     string[] comments = new string[] {"Nice! ","Great! ","Awesome! ","Amazing! ","Cool! ","Superb! ","Terrific! "};
 
+    private void OnValidate()
+    {
+        substringList = substringSO.SubstringList;
+    }
+
     private void Awake()
     {
         //keyboard = TouchScreenKeyboard.Open(inputText.text, TouchScreenKeyboardType.Default, false, false, false, false);
         //keyboard.active = false;
+
 
         if (Instance != null && Instance != this)
         {
@@ -107,17 +109,6 @@ public class GameModeController : MonoBehaviour
         UpdateScoresPage();
 
         rng = new();
-        string jsonString = System.IO.File.ReadAllText("SubstringData/substrings_3.json");
-        substringDataList = JsonConvert.DeserializeObject<List<SubstringData>>(jsonString);
-
-        for (int i = 0; i<substringDataList.Count; ++i)
-        {
-            if (substringDataList[i].AnswerCount < minAnswerCount)
-            {
-                substringDataList.RemoveRange(i, substringDataList.Count - i);
-                break;
-            }
-        }
     }
 
     public IEnumerator ModeStart(GameModeSO gameMode)
@@ -154,8 +145,8 @@ public class GameModeController : MonoBehaviour
         substringTask = new(NewSubstring());
         while(substringTask.Running) { yield return null; }
 
-        Debug.LogFormat("Input words containing: '{0}'", substringData.Substring);
-        Debug.LogFormat("Possible answers: '{0}'", substringData.AnswerCount);
+        Debug.LogFormat("Input words containing: '{0}'", currentSubstring.Substring);
+        Debug.LogFormat("Possible answers: '{0}'", currentSubstring.AnswerCount);
         scoreText.text = string.Format("Score: {0}", score.ToString());
         HashSet<string> inputAnswers = new();
 
@@ -195,7 +186,7 @@ public class GameModeController : MonoBehaviour
                     Debug.Log("DUPLICATE");
                 }
 
-                else if (substringData.Answers.Contains(input))
+                else if (currentSubstring.Answers.Contains(input))
                 {
                     Debug.Log("YES");
                     inputAnswers.Add(input);
@@ -245,12 +236,7 @@ public class GameModeController : MonoBehaviour
         wordsResult.text = words.ToString();
         skipsResult.text = skips.ToString();
 
-
         ScoreTuple scoreTuple = new(gameMode.ModeName, score, words, skips);
-        //scoreTuple.mode = gameMode.ModeName;
-        //scoreTuple.score = score;
-        //scoreTuple.words = words;
-        //scoreTuple.skips = skips;
 
         //Top Score Insert
         switch (gameMode.ID)
@@ -307,7 +293,7 @@ public class GameModeController : MonoBehaviour
 
     public IEnumerator NewSubstring()
     {
-        substringData = substringDataList[rng.Next(substringDataList.Count)];
+        currentSubstring = substringList[rng.Next(substringList.Count)];
 
         float counter = 0;
 
@@ -320,7 +306,7 @@ public class GameModeController : MonoBehaviour
             yield return null;
         }
 
-        substringText.text = substringData.Substring;
+        substringText.text = currentSubstring.Substring;
 
         counter = 0;
 

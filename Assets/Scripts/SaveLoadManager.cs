@@ -57,6 +57,8 @@ public static class SaveLoadManager
             return false;
         }
 
+        Debug.Log("SAVE PATH IS: " + fullPath);
+
         saveData = tempData;
         return true;
     }
