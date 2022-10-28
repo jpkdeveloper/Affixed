@@ -5,7 +5,7 @@ using System.Collections;
 /// It is an error to attempt to start a task that has been stopped or which has
 /// naturally terminated.
 /// 
-public class Task
+public class TaskCoroutine
 {
 	/// Returns true if and only if the coroutine is running.  Paused tasks
 	/// are considered to be running.
@@ -37,7 +37,7 @@ public class Task
 	///
 	/// If autoStart is true (default) the task is automatically started
 	/// upon construction.
-	public Task(IEnumerator c, bool autoStart = true)
+	public TaskCoroutine(IEnumerator c, bool autoStart = true)
 	{
 		task = TaskManager.CreateTask(c);
 		task.Finished += TaskFinished;

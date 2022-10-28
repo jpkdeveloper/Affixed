@@ -1,10 +1,9 @@
 fileFormatVersion: 2
-guid: a82bb99efa5888e478e4db4583613e84
+guid: db791b68253392a49a7f0d30d74b22ec
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2
-  defaultReferences:
-  - targetSO: {fileID: 11400000, guid: a65ca54dcee825e49ab8a84496af53d8, type: 2}
+  defaultReferences: []
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

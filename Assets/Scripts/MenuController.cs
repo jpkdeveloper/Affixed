@@ -13,13 +13,31 @@ public class MenuController : MonoBehaviour
 
     public Color DefaultColorScheme;
     public Image DefaultBackground;
+
     private Color currentColor;
+    private CanvasGroup activeGroup;
+
+    [SerializeField] KeyCode escapeButton;
 
     [SerializeField]
     float fadeInTime = 0.4f;
 
     [SerializeField]
     float fadeOutTime = 0.40f;
+
+    [Header("Primary Groups")]
+    [SerializeField] CanvasGroup mainGroup;
+    [SerializeField] CanvasGroup gameGroup;
+    [SerializeField] CanvasGroup exitGroup;
+    [SerializeField] CanvasGroup resultGroup;
+
+    public CanvasGroup MainGroup => mainGroup;
+    public CanvasGroup GameGroup => gameGroup;
+    public CanvasGroup ExitGroup => exitGroup;
+    public CanvasGroup ResultGroup => resultGroup;
+    public CanvasGroup ActiveGroup => activeGroup;
+
+    bool isTransitioning = false;
 
     private void Awake()
     {
@@ -37,14 +55,51 @@ public class MenuController : MonoBehaviour
             Instance = this;
         }
 
+        activeGroup = mainGroup;
         currentColor = DefaultColorScheme;
 
+    }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(escapeButton))
+        {
+            if (activeGroup != mainGroup && activeGroup != exitGroup)
+            {
+                if (activeGroup != gameGroup)
+                {
+                    StartCoroutine(Transition(activeGroup, mainGroup));
+                }
+
+                else
+                {
+                    GameModeController.Instance.IsExiting = true;
+                }
+            }
+
+            else if (activeGroup == mainGroup)
+            {
+                StartCoroutine(Transition(mainGroup, exitGroup));
+            }
+
+            else
+            {
+                //exit game;
+            }
+        }
     }
 
     public IEnumerator Transition(CanvasGroup currentGroup,
                                   CanvasGroup nextGroup,
                                   GameModeSO gameMode = null)
     {
+        if (isTransitioning)
+        {
+            yield break;
+        }
+
+        isTransitioning = true;
+
         Color nextColor;
 
         if (gameMode == null)
@@ -88,7 +143,7 @@ public class MenuController : MonoBehaviour
 
         while (progress < fadeInTime)
         {
-               
+
             DefaultBackground.color = Color.Lerp(currentColor, nextColor, (progress / fadeInTime));
             nextGroup.alpha = Mathf.Lerp(0f, 1f, (progress / fadeInTime));
             progress += Time.deltaTime;
@@ -101,6 +156,8 @@ public class MenuController : MonoBehaviour
         nextGroup.alpha = 1;
         nextGroup.blocksRaycasts = true;
 
+        activeGroup = nextGroup;
+        isTransitioning = false;
         yield break;
     }
 }

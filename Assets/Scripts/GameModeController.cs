@@ -2,12 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
-using Newtonsoft.Json;
-using System.IO;
 using System;
-using UnityEngine.Windows;
 using UnityEngine.UI;
-using System.Numerics;
 using System.Threading.Tasks;
 
 public class GameModeController : MonoBehaviour
@@ -17,11 +13,6 @@ public class GameModeController : MonoBehaviour
 
     [Header("Substring Datafile")]
     [SerializeField] private SubstringStorageSO substringSO;
-
-    [Header("Transitional Data")]
-    [SerializeField] private CanvasGroup gameGroup;
-    [SerializeField] private CanvasGroup resultGroup;
-    [SerializeField] private ExitModeButton exitButton;
 
     [Header("Game Display Elements")]
     [SerializeField] private TMP_Text modeText;
@@ -48,31 +39,21 @@ public class GameModeController : MonoBehaviour
     [SerializeField] private GameObject normalTopScoreDisplay;
     [SerializeField] private GameObject advanceTopScoreDisplay;
 
-    public BigInteger bigInt = 1;
-    public int BigInt
-    {
-        get { return (int)bigInt; }
-        set { bigInt = value; }
-    }
-
     public List<Image> ColorImages => colorImages;
     public List<TMP_Text> ColorText => colorText;
 
     private TouchScreenKeyboard keyboard;
     private bool isPlaying = false;
 
-    private readonly int maxChars = 24;
+    private readonly int maxChars = 5;
     private readonly int maxScores = 6;
 
-    private int minAnswerCount = 150;
     private System.Random rng;
+
     private Task<bool> loadSubstringsTask;
+    TaskCoroutine timerTask;
 
-    Task substringTask;
-    Task timerTask;
-    Task transitionTask;
-
-    //List<SubstringData> substringList;
+    List<SubstringData> substringList;
     SubstringData currentSubstring;
 
     private bool hasInput = false;
@@ -82,12 +63,28 @@ public class GameModeController : MonoBehaviour
         set { hasInput = value; }
     }
 
-    string[] comments = new string[] {"Nice! ","Great! ","Awesome! ","Amazing! ","Cool! ","Superb! ","Terrific! "};
+    private bool isSkiping = false;
+    public bool IsSkiping
+    {
+        get { return isSkiping; }
+        set { isSkiping = value; }
+    }
+
+    private bool isExiting = false;
+    public bool IsExiting
+    {
+        get { return isExiting; }
+        set { isExiting = value; }
+    }
+
+    string[] correctComments = new string[] { "Nice! ", "Great! ", "Awesome! ", "Amazing! ", "Cool! ", "Superb! ", "Terrific! " };
+    string[] incorrectComments = new string[] { "Incorrect!", "Try Again!", "Wrong!", "Invalid!" };
+    string[] skippedComments = new string[] { "Skipped!", "Another!", "Next Word!", "Try This One!" };
+
 
     private void Awake()
     {
-        //keyboard = TouchScreenKeyboard.Open(inputText.text, TouchScreenKeyboardType.Default, false, false, false, false);
-        //keyboard.active = false;
+
 
         if (Instance != null && Instance != this)
         {
@@ -100,6 +97,8 @@ public class GameModeController : MonoBehaviour
             Instance = this;
         }
 
+        substringList = substringSO.SubstringList;
+
         SaveLoadManager.LoadGame();
         UpdateScoresPage();
 
@@ -108,6 +107,7 @@ public class GameModeController : MonoBehaviour
 
     private void Start()
     {
+
         loadSubstringsTask = substringSO.LoadDataFromJson();
     }
 
@@ -125,8 +125,6 @@ public class GameModeController : MonoBehaviour
 
         yield return new WaitUntil(() => loadSubstringsTask.IsCompleted);
 
-        //keyboard.active = true;
-
         int score = 0;
         int words = 0;
         int skips = 0;
@@ -140,12 +138,16 @@ public class GameModeController : MonoBehaviour
             yield return null;
         }
 
+        isSkiping = false;
+        hasInput = false;
+        isExiting = false;
+
         scoreEarnedText.text = "Go!";
 
-        //exitButton.Refresh();
+        yield return StartCoroutine(NewSubstring());
 
-        substringTask = new(NewSubstring());
-        while(substringTask.Running) { yield return null; }
+        //substringTask = new(NewSubstring());
+        //while (substringTask.Running) { yield return null; }
 
         Debug.LogFormat("Input words containing: '{0}'", currentSubstring.Substring);
         Debug.LogFormat("Possible answers: '{0}'", currentSubstring.AnswerCount);
@@ -156,18 +158,26 @@ public class GameModeController : MonoBehaviour
 
         while (timerTask.Running)
         {
-            int numChars = inputTextField.textComponent.textInfo.characterCount;
-            inputTextField.ActivateInputField();
+            int numChars = inputTextField.text.Length;
 
             if (numChars > maxChars)
             {
-                //buggy
-                //inputTextField.text.Remove(maxChars - 1, numChars - (maxChars - 1));
+                Debug.Log(numChars);
+                inputTextField.text = inputTextField.text.Remove(maxChars);
             }
 
-            if (hasInput)
+            if (isSkiping)
             {
-                hasInput = false;
+                scoreEarnedText.text = skippedComments[UnityEngine.Random.Range(0, skippedComments.Length - 1)];
+
+                yield return StartCoroutine(NewSubstring());
+
+                skips++;
+                isSkiping = false;
+            }
+
+            else if (hasInput)
+            {
 
                 string input = inputTextField.text;
                 inputTextField.text = "";
@@ -177,16 +187,6 @@ public class GameModeController : MonoBehaviour
                     continue;
                 }
 
-                else if (input.Contains("?"))
-                {
-                    substringTask = new(NewSubstring());
-                    skips++;
-                }
-
-                else if (inputAnswers.Contains(input))
-                {
-                    Debug.Log("DUPLICATE");
-                }
 
                 else if (currentSubstring.Answers.Contains(input))
                 {
@@ -199,38 +199,46 @@ public class GameModeController : MonoBehaviour
                     words++;
                     solvedText.text = string.Format("Solved: {0}", words.ToString());
 
-                    scoreEarnedText.text = comments[UnityEngine.Random.Range(0, comments.Length - 1)] + input.Length + " Points!";
+                    scoreEarnedText.text = correctComments[UnityEngine.Random.Range(0, correctComments.Length - 1)] + input.Length + " Points!";
 
-                    substringTask = new(NewSubstring());
-                    while (substringTask.Running) { yield return null; }
+                    yield return StartCoroutine(NewSubstring());
+
+                    //substringTask = new(NewSubstring());
+                    //while (substringTask.Running) { yield return null; }
+
 
                 }
 
                 else
                 {
+                    scoreEarnedText.text = incorrectComments[UnityEngine.Random.Range(0, incorrectComments.Length - 1)];
                     Debug.Log("NO");
                 }
+
+                hasInput = false;
             }
 
-            //if(exitButton.IsExiting)
-            //{
+            if (IsExiting)
+            {
 
-            //    transitionTask = new(MenuController.Instance.Transition(
-            //    gameGroup,
-            //    exitButton.TransitionGroup));
-            //    while (transitionTask.Running) { yield return null; }
+                //transitionTask = new(MenuController.Instance.Transition(
+                //MenuController.Instance.GameGroup,
+                //MenuController.Instance.MainGroup));
+                //while (transitionTask.Running) { yield return null; }
 
-            //    inputTextField.DeactivateInputField();
-            //    EndMode();
+                yield return StartCoroutine((MenuController.Instance.Transition(
+                    MenuController.Instance.GameGroup,
+                    MenuController.Instance.MainGroup)));
 
-            //    yield break;
+                EndMode();
 
-            //}
+                yield break;
+
+            }
 
             yield return null;
         }
 
-        inputTextField.DeactivateInputField();
 
         //Results Page updates
         difficultyResult.text = gameMode.ModeName;
@@ -257,14 +265,6 @@ public class GameModeController : MonoBehaviour
                 break;
         }
 
-        //Debug.Log(SaveLoadManager.saveData.previousScores.Length);
-
-        //Previous Score Insert
-        //for (int i = (maxScores - 2); i != -1; i--)
-        //{
-        //    SaveLoadManager.saveData.previousScores[i+1] = SaveLoadManager.saveData.previousScores[i];
-        //}
-
         Array.Copy(SaveLoadManager.saveData.previousScores, 0, SaveLoadManager.saveData.previousScores, 1, maxScores - 1);
 
         SaveLoadManager.saveData.previousScores[0] = scoreTuple;
@@ -272,11 +272,16 @@ public class GameModeController : MonoBehaviour
         SaveLoadManager.Save();
         UpdateScoresPage();
 
-        transitionTask = new(MenuController.Instance.Transition(
-            gameGroup,
-            resultGroup));
+        //transitionTask = new(MenuController.Instance.Transition(
+        //    MenuController.Instance.GameGroup,
+        //    MenuController.Instance.ResultGroup));
+        //while (transitionTask.Running) { yield return null; }
 
-        while (transitionTask.Running) { yield return null; }
+
+        yield return StartCoroutine((MenuController.Instance.Transition(
+            MenuController.Instance.GameGroup,
+            MenuController.Instance.MainGroup)));
+
 
         EndMode();
         yield break;
@@ -285,17 +290,19 @@ public class GameModeController : MonoBehaviour
     public void EndMode()
     {
         StopAllCoroutines();
-        if(timerTask.Running)       timerTask.Stop();
-        if(substringTask.Running)   substringTask.Stop();
-        if(transitionTask.Running)  transitionTask.Stop();
+        if (timerTask.Running) timerTask.Stop();
+        //if(substringTask.Running)   substringTask.Stop();
+        //if(transitionTask.Running)  transitionTask.Stop();
 
-        //keyboard.active = false;;
+        isExiting = false;
         isPlaying = false;
+        isSkiping = false;
+        hasInput = false;
     }
 
     public IEnumerator NewSubstring()
     {
-        currentSubstring = substringSO.SubstringList[rng.Next(substringSO.SubstringList.Count)];
+        currentSubstring = substringList[rng.Next(substringList.Count)];
 
         float counter = 0;
 
@@ -360,7 +367,7 @@ public class GameModeController : MonoBehaviour
         temp[3].text = (SaveLoadManager.saveData.advanceTopScore.skips).ToString();
 
         int i = 0;
-        foreach(GameObject GO in previousScoresDisplay)
+        foreach (GameObject GO in previousScoresDisplay)
         {
             var tempArr = GO.GetComponentsInChildren<TMP_Text>();
 
