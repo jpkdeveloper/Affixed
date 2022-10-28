@@ -53,7 +53,6 @@ public class GameModeController : MonoBehaviour
     private Task<bool> loadSubstringsTask;
     TaskCoroutine timerTask;
 
-    List<SubstringData> substringList;
     SubstringData currentSubstring;
 
     private bool hasInput = false;
@@ -96,8 +95,6 @@ public class GameModeController : MonoBehaviour
             // Save an internal reference to the first instance of this class
             Instance = this;
         }
-
-        substringList = substringSO.SubstringList;
 
         SaveLoadManager.LoadGame();
         UpdateScoresPage();
@@ -280,7 +277,7 @@ public class GameModeController : MonoBehaviour
 
     public IEnumerator NewSubstring()
     {
-        currentSubstring = substringList[rng.Next(substringList.Count)];
+        currentSubstring = substringSO.SubstringList[rng.Next(substringSO.SubstringList.Count)];
 
         float counter = 0;
 
