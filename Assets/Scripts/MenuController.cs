@@ -84,7 +84,7 @@ public class MenuController : MonoBehaviour
 
             else
             {
-                //exit game;
+                ExitButton();
             }
         }
     }
@@ -159,6 +159,11 @@ public class MenuController : MonoBehaviour
         activeGroup = nextGroup;
         isTransitioning = false;
         yield break;
+    }
+
+    public void ExitButton()
+    {
+        Application.Quit();
     }
 }
 

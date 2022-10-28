@@ -146,8 +146,6 @@ public class GameModeController : MonoBehaviour
 
         yield return StartCoroutine(NewSubstring());
 
-        //substringTask = new(NewSubstring());
-        //while (substringTask.Running) { yield return null; }
 
         Debug.LogFormat("Input words containing: '{0}'", currentSubstring.Substring);
         Debug.LogFormat("Possible answers: '{0}'", currentSubstring.AnswerCount);
@@ -182,11 +180,7 @@ public class GameModeController : MonoBehaviour
                 string input = inputTextField.text;
                 inputTextField.text = "";
 
-                if (input.Length == 0)
-                {
-                    continue;
-                }
-
+                if (input.Length == 0) { /*continue*/ }
 
                 else if (currentSubstring.Answers.Contains(input))
                 {
@@ -203,10 +197,6 @@ public class GameModeController : MonoBehaviour
 
                     yield return StartCoroutine(NewSubstring());
 
-                    //substringTask = new(NewSubstring());
-                    //while (substringTask.Running) { yield return null; }
-
-
                 }
 
                 else
@@ -220,11 +210,6 @@ public class GameModeController : MonoBehaviour
 
             if (IsExiting)
             {
-
-                //transitionTask = new(MenuController.Instance.Transition(
-                //MenuController.Instance.GameGroup,
-                //MenuController.Instance.MainGroup));
-                //while (transitionTask.Running) { yield return null; }
 
                 yield return StartCoroutine((MenuController.Instance.Transition(
                     MenuController.Instance.GameGroup,
@@ -272,11 +257,6 @@ public class GameModeController : MonoBehaviour
         SaveLoadManager.Save();
         UpdateScoresPage();
 
-        //transitionTask = new(MenuController.Instance.Transition(
-        //    MenuController.Instance.GameGroup,
-        //    MenuController.Instance.ResultGroup));
-        //while (transitionTask.Running) { yield return null; }
-
 
         yield return StartCoroutine((MenuController.Instance.Transition(
             MenuController.Instance.GameGroup,
@@ -291,8 +271,6 @@ public class GameModeController : MonoBehaviour
     {
         StopAllCoroutines();
         if (timerTask.Running) timerTask.Stop();
-        //if(substringTask.Running)   substringTask.Stop();
-        //if(transitionTask.Running)  transitionTask.Stop();
 
         isExiting = false;
         isPlaying = false;
