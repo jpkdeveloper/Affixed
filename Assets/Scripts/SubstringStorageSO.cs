@@ -76,6 +76,15 @@ public class SubstringStorageSO : ScriptableObject
             Debug.Log("CHECK2 :" + substringList[1].Substring);
             Debug.Log("CHECK3 :" + substringList[2].Substring);
 
+            for (int i = 0; i < substringList.Count; ++i)
+            {
+                if (substringList[i].AnswerCount < minimumAnswerCount)
+                {
+                    substringList.RemoveRange(i, substringList.Count - i);
+                    break;
+                }
+            }
+
             Debug.Log("(2)Amount of strings: " + substringList.Count);
             //}
             //else

@@ -11,6 +11,9 @@ public class GameModeController : MonoBehaviour
     // "Global" instance
     public static GameModeController Instance;
 
+    private readonly int MAX_CHARS = 20;
+    private readonly int MAX_SCORES = 6;
+
     [Header("Substring Datafile")]
     [SerializeField] private SubstringStorageSO substringSO;
 
@@ -20,7 +23,7 @@ public class GameModeController : MonoBehaviour
     [SerializeField] private TMP_Text timeText;
     [SerializeField] private TMP_Text substringText;
     [SerializeField] private TMP_Text solvedText;
-    [SerializeField] private TMP_Text scoreEarnedText;
+    [SerializeField] private TMP_Text gameplayComments;
     [SerializeField] private TMP_InputField inputTextField;
 
     [Header("Colorable Elements")]
@@ -45,8 +48,6 @@ public class GameModeController : MonoBehaviour
     private TouchScreenKeyboard keyboard;
     private bool isPlaying = false;
 
-    private readonly int maxChars = 5;
-    private readonly int maxScores = 6;
 
     private System.Random rng;
 
@@ -80,11 +81,13 @@ public class GameModeController : MonoBehaviour
     string[] incorrectComments = new string[] { "Incorrect!", "Try Again!", "Wrong!", "Invalid!" };
     string[] skippedComments = new string[] { "Skipped!", "Another!", "Next Word!", "Try This One!" };
 
+    int previousCorrectComment;
+    int previousInccorectComment;
+    int previousSkippedComment;
+
 
     private void Awake()
     {
-
-
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -116,9 +119,9 @@ public class GameModeController : MonoBehaviour
         timeText.text = "Time: " + gameMode.MaxTime;
         scoreText.text = "Score: 0";
         solvedText.text = "Solved: 0";
-        substringText.text = "";
+        substringText.text = "...";
         inputTextField.text = "";
-        scoreEarnedText.text = "Ready?";
+        gameplayComments.text = "Ready?";
 
         yield return new WaitUntil(() => loadSubstringsTask.IsCompleted);
 
@@ -139,7 +142,7 @@ public class GameModeController : MonoBehaviour
         hasInput = false;
         isExiting = false;
 
-        scoreEarnedText.text = "Go!";
+        gameplayComments.text = "Go!";
 
         yield return StartCoroutine(NewSubstring());
 
@@ -155,18 +158,38 @@ public class GameModeController : MonoBehaviour
         {
             int numChars = inputTextField.text.Length;
 
-            if (numChars > maxChars)
+            if (numChars > MAX_CHARS)
             {
                 Debug.Log(numChars);
-                inputTextField.text = inputTextField.text.Remove(maxChars);
+                inputTextField.text = inputTextField.text.Remove(MAX_CHARS);
             }
 
             if (isSkiping)
             {
-                scoreEarnedText.text = skippedComments[UnityEngine.Random.Range(0, skippedComments.Length - 1)];
+
+                inputTextField.text = "";
+
+                int index = UnityEngine.Random.Range(0, skippedComments.Length - 1);
+                if (index == previousSkippedComment)
+                {
+                    if (index == 0)
+                    {
+                        index = UnityEngine.Random.Range(1, skippedComments.Length - 1);
+                    }
+
+                    else if (index == skippedComments.Length - 1)
+                    {
+                        index = UnityEngine.Random.Range(0, skippedComments.Length - 2);
+                    }
+
+                    else index++;
+                }
+
+                previousSkippedComment = index;
+
+                gameplayComments.text = skippedComments[index];
 
                 yield return StartCoroutine(NewSubstring());
-
                 skips++;
                 isSkiping = false;
             }
@@ -190,7 +213,25 @@ public class GameModeController : MonoBehaviour
                     words++;
                     solvedText.text = string.Format("Solved: {0}", words.ToString());
 
-                    scoreEarnedText.text = correctComments[UnityEngine.Random.Range(0, correctComments.Length - 1)] + input.Length + " Points!";
+                    int index = UnityEngine.Random.Range(0, correctComments.Length - 1);
+                    if (index == previousCorrectComment)
+                    {
+                        if (index == 0)
+                        {
+                            index = UnityEngine.Random.Range(1, correctComments.Length - 1);
+                        }
+
+                        else if (index == correctComments.Length - 1)
+                        {
+                            index = UnityEngine.Random.Range(0, correctComments.Length - 2);
+                        }
+
+                        else index++;
+                    }
+
+                    previousCorrectComment = index;
+
+                    gameplayComments.text = correctComments[index] + input.Length + " Points!";
 
                     yield return StartCoroutine(NewSubstring());
 
@@ -198,7 +239,26 @@ public class GameModeController : MonoBehaviour
 
                 else
                 {
-                    scoreEarnedText.text = incorrectComments[UnityEngine.Random.Range(0, incorrectComments.Length - 1)];
+                    int index = UnityEngine.Random.Range(0, incorrectComments.Length - 1);
+                    if (index == previousInccorectComment)
+                    {
+                        if (index == 0)
+                        {
+                            index = UnityEngine.Random.Range(1, incorrectComments.Length - 1);
+                        }
+
+                        else if (index == incorrectComments.Length - 1)
+                        {
+                            index = UnityEngine.Random.Range(0, incorrectComments.Length - 2);
+                        }
+
+                        else index++;
+                    }
+
+                    previousInccorectComment = index;
+
+                    gameplayComments.text = incorrectComments[index];
+
                     Debug.Log("NO");
                 }
 
@@ -247,7 +307,7 @@ public class GameModeController : MonoBehaviour
                 break;
         }
 
-        Array.Copy(SaveLoadManager.saveData.previousScores, 0, SaveLoadManager.saveData.previousScores, 1, maxScores - 1);
+        Array.Copy(SaveLoadManager.saveData.previousScores, 0, SaveLoadManager.saveData.previousScores, 1, MAX_SCORES - 1);
 
         SaveLoadManager.saveData.previousScores[0] = scoreTuple;
 
@@ -257,7 +317,7 @@ public class GameModeController : MonoBehaviour
 
         yield return StartCoroutine((MenuController.Instance.Transition(
             MenuController.Instance.GameGroup,
-            MenuController.Instance.MainGroup)));
+            MenuController.Instance.ResultGroup)));
 
 
         EndMode();
@@ -266,7 +326,6 @@ public class GameModeController : MonoBehaviour
 
     public void EndMode()
     {
-        StopAllCoroutines();
         if (timerTask.Running) timerTask.Stop();
 
         isExiting = false;

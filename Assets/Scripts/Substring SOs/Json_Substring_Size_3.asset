@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be58c7d4df3046748867ef49747c3f11, type: 3}
   m_Name: Json_Substring_Size_3
   m_EditorClassIdentifier: 
-  jsonFilePath: Assets/SubstringData/substrings_3.json
-  minimumAnswerCount: 150
+  minimumAnswerCount: 300
+  substringList: []
