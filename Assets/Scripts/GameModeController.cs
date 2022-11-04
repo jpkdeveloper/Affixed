@@ -35,6 +35,8 @@ public class GameModeController : MonoBehaviour
     [SerializeField] private TMP_Text scoreResult;
     [SerializeField] private TMP_Text wordsResult;
     [SerializeField] private TMP_Text skipsResult;
+    [SerializeField] private GameObject scoredWordPrefab;
+    [SerializeField] private GameObject scoredWordList;
 
     [Header("Saved Scores Data")]
     [SerializeField] private GameObject[] previousScoresDisplay;
@@ -85,6 +87,8 @@ public class GameModeController : MonoBehaviour
     int previousInccorectComment;
     int previousSkippedComment;
 
+    List<GameObject> wordsToRemove = new();
+
 
     private void Awake()
     {
@@ -122,6 +126,13 @@ public class GameModeController : MonoBehaviour
         substringText.text = "...";
         inputTextField.text = "";
         gameplayComments.text = "Ready?";
+        
+        foreach(GameObject word in wordsToRemove)
+        {
+            Destroy(word);
+        }
+
+        wordsToRemove.Clear();
 
         yield return new WaitUntil(() => loadSubstringsTask.IsCompleted);
 
@@ -232,6 +243,25 @@ public class GameModeController : MonoBehaviour
                     previousCorrectComment = index;
 
                     gameplayComments.text = correctComments[index] + input.Length + " Points!";
+
+                    //"<color=#0000ffff>"
+
+
+                    var wordContainer = Instantiate(scoredWordPrefab, scoredWordList.transform);
+                    wordsToRemove.Add(wordContainer);
+                    var wordComponents = wordContainer.GetComponentsInChildren<TMP_Text>();
+
+                    wordComponents[0].richText = true;
+                    wordComponents[0].text = input;
+                    wordComponents[0].text = wordComponents[0].text.Replace(substringText.text, 
+                                            "<color=blue>" + substringText.text + "</color>");
+
+                    Debug.Log("CURRENT SUBSTRING: " + substringText.text);
+
+
+                    wordComponents[1].text = input.Length.ToString();
+
+
 
                     yield return StartCoroutine(NewSubstring());
 
@@ -413,5 +443,4 @@ public class GameModeController : MonoBehaviour
             i++;
         }
     }
-
 }
