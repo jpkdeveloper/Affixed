@@ -11300,7 +11300,7 @@ MonoBehaviour:
   m_CaretWidth: 1
   m_ReadOnly: 0
   m_RichText: 1
-  m_GlobalFontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_GlobalFontAsset: {fileID: 11400000, guid: ab85581a2dd441b46889649aca748af0, type: 2}
   m_OnFocusSelectAll: 1
   m_ResetOnDeActivation: 1
   m_RestoreOriginalTextOnEscape: 1
@@ -16899,7 +16899,7 @@ MonoBehaviour:
   m_text: "Type\u200B"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ab85581a2dd441b46889649aca748af0, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: ccef8aa9e92c09e45b26d21eaa5575fc, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 9e6b60ebc117472419311d40a29461b6, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -27011,7 +27011,7 @@ MonoBehaviour:
   m_text: String
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ab85581a2dd441b46889649aca748af0, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: ccef8aa9e92c09e45b26d21eaa5575fc, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 9e6b60ebc117472419311d40a29461b6, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
