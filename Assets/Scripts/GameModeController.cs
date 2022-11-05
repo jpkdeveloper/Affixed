@@ -5,6 +5,7 @@ using TMPro;
 using System;
 using UnityEngine.UI;
 using System.Threading.Tasks;
+using System.Linq;
 
 public class GameModeController : MonoBehaviour
 {
@@ -49,9 +50,6 @@ public class GameModeController : MonoBehaviour
 
     private TouchScreenKeyboard keyboard;
     private bool isPlaying = false;
-
-
-    private System.Random rng;
 
     private Task<bool> loadSubstringsTask;
     TaskCoroutine timerTask;
@@ -105,14 +103,11 @@ public class GameModeController : MonoBehaviour
 
         SaveLoadManager.LoadGame();
         UpdateScoresPage();
-
-        rng = new();
     }
 
     private void Start()
     {
-
-        loadSubstringsTask = substringSO.LoadDataFromJson();
+        loadSubstringsTask = substringSO.Load();
     }
 
     public IEnumerator ModeStart(GameModeSO gameMode)
@@ -157,9 +152,8 @@ public class GameModeController : MonoBehaviour
 
         yield return StartCoroutine(NewSubstring());
 
-
         Debug.LogFormat("Input words containing: '{0}'", currentSubstring.Substring);
-        Debug.LogFormat("Possible answers: '{0}'", currentSubstring.AnswerCount);
+        Debug.LogFormat("Possible answers: '{0}'", currentSubstring.Answers.Count);
         scoreText.text = string.Format("Score: {0}", score.ToString());
         HashSet<string> inputAnswers = new();
 
@@ -177,7 +171,6 @@ public class GameModeController : MonoBehaviour
 
             if (isSkiping)
             {
-
                 inputTextField.text = "";
 
                 int index = UnityEngine.Random.Range(0, skippedComments.Length - 1);
@@ -366,7 +359,7 @@ public class GameModeController : MonoBehaviour
 
     public IEnumerator NewSubstring()
     {
-        currentSubstring = substringSO.SubstringList[rng.Next(substringSO.SubstringList.Count)];
+        currentSubstring = substringSO.GetRandom(Difficulty.Medium);
 
         float counter = 0;
 
