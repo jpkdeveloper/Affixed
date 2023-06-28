@@ -7,8 +7,16 @@ using UnityEngine.UI;
 using System.Threading.Tasks;
 using System.Linq;
 
+public enum DifficultyMode
+{
+    Casual = 0,
+    Normal = 1,
+    Advance = 2,
+}
+
 public class GameModeController : MonoBehaviour
 {
+
     // "Global" instance
     public static GameModeController Instance;
 
@@ -17,6 +25,11 @@ public class GameModeController : MonoBehaviour
 
     [Header("Substring Datafile")]
     [SerializeField] private SubstringStorageSO substringSO;
+
+    [Header("Game Modes")]
+    [SerializeField] private GameModeSO casualGameMode;
+    [SerializeField] private GameModeSO normalGameMode;
+    [SerializeField] private GameModeSO advanceGameMode;
 
     [Header("Game Display Elements")]
     [SerializeField] private TMP_Text modeText;
@@ -48,38 +61,23 @@ public class GameModeController : MonoBehaviour
     public List<Image> ColorImages => colorImages;
     public List<TMP_Text> ColorText => colorText;
 
-    private TouchScreenKeyboard keyboard;
-    private bool isPlaying = false;
-
     private Task<bool> loadSubstringsTask;
     TaskCoroutine timerTask;
 
     SubstringData currentSubstring;
 
-    private bool hasInput = false;
-    public bool HasInput
-    {
-        get { return hasInput; }
-        set { hasInput = value; }
-    }
-
     private bool isSkiping = false;
-    public bool IsSkiping
-    {
-        get { return isSkiping; }
-        set { isSkiping = value; }
-    }
+    public void SkipSubstring() => isSkiping = true;
+
+    private bool hasInput = false;
+    public void EnterInput() => hasInput = true;
 
     private bool isExiting = false;
-    public bool IsExiting
-    {
-        get { return isExiting; }
-        set { isExiting = value; }
-    }
+    public void ExitMode() => isExiting = true;
 
-    string[] correctComments = new string[] { "Nice! ", "Great! ", "Awesome! ", "Amazing! ", "Cool! ", "Superb! ", "Terrific! " };
-    string[] incorrectComments = new string[] { "Incorrect!", "Try Again!", "Wrong!", "Invalid!" };
-    string[] skippedComments = new string[] { "Skipped!", "Another!", "Next Word!", "Try This One!" };
+    readonly string[] correctComments = new string[] { "Nice! ", "Great! ", "Awesome! ", "Amazing! ", "Cool! ", "Superb! ", "Terrific! " };
+    readonly string[] incorrectComments = new string[] { "Incorrect!", "Try Again!", "Wrong!", "Invalid!" };
+    readonly string[] skippedComments = new string[] { "Skipped!", "Another!", "Next Word!", "Try This One!" };
 
     int previousCorrectComment;
     int previousInccorectComment;
@@ -112,8 +110,8 @@ public class GameModeController : MonoBehaviour
 
     public IEnumerator ModeStart(GameModeSO gameMode)
     {
-        isPlaying = true;
 
+        //Set Defaults
         modeText.text = gameMode.ModeName;
         timeText.text = "Time: " + gameMode.MaxTime;
         scoreText.text = "Score: 0";
@@ -162,6 +160,11 @@ public class GameModeController : MonoBehaviour
         while (timerTask.Running)
         {
             int numChars = inputTextField.text.Length;
+
+            if (Event.current.isKey && Event.current.type == EventType.KeyDown)
+            {
+                Debug.Log(Event.current.keyCode);
+            }
 
             if (numChars > MAX_CHARS)
             {
@@ -281,21 +284,18 @@ public class GameModeController : MonoBehaviour
                     previousInccorectComment = index;
 
                     gameplayComments.text = incorrectComments[index];
-
-                    Debug.Log("NO");
                 }
 
                 hasInput = false;
             }
 
-            if (IsExiting)
+            //Player has exited the current game via escape, so terminate current game without saving score and return to the menu
+            if (isExiting)
             {
-
+                if (timerTask.Running) timerTask.Stop();
                 yield return StartCoroutine((MenuController.Instance.Transition(
                     MenuController.Instance.GameGroup,
                     MenuController.Instance.MainGroup)));
-
-                EndMode();
 
                 yield break;
 
@@ -304,6 +304,7 @@ public class GameModeController : MonoBehaviour
             yield return null;
         }
 
+        //Timer has ran out, save and display scores
 
         //Results Page updates
         difficultyResult.text = gameMode.ModeName;
@@ -342,19 +343,7 @@ public class GameModeController : MonoBehaviour
             MenuController.Instance.GameGroup,
             MenuController.Instance.ResultGroup)));
 
-
-        EndMode();
         yield break;
-    }
-
-    public void EndMode()
-    {
-        if (timerTask.Running) timerTask.Stop();
-
-        isExiting = false;
-        isPlaying = false;
-        isSkiping = false;
-        hasInput = false;
     }
 
     public IEnumerator NewSubstring()
@@ -435,5 +424,18 @@ public class GameModeController : MonoBehaviour
 
             i++;
         }
+    }
+
+    public GameModeSO GetGameModeSO(DifficultyMode difficultyMode)
+    {
+        GameModeSO difficulty = difficultyMode switch
+        {
+            DifficultyMode.Casual => casualGameMode,
+            DifficultyMode.Normal => normalGameMode,
+            DifficultyMode.Advance => advanceGameMode,
+            _ => throw new NotImplementedException(),
+        };
+
+        return difficulty;
     }
 }

@@ -73,7 +73,7 @@ public class MenuController : MonoBehaviour
 
                 else
                 {
-                    GameModeController.Instance.IsExiting = true;
+                    GameModeController.Instance.ExitMode();
                 }
             }
 
@@ -140,6 +140,9 @@ public class MenuController : MonoBehaviour
 
         currentGroup.alpha = 0;
         progress = 0;
+
+        currentGroup.gameObject.SetActive(false);
+        nextGroup.gameObject.SetActive(true);
 
         while (progress < fadeInTime)
         {

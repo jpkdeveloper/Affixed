@@ -6,7 +6,7 @@ using UnityEngine.EventSystems;
 public class GameButtonEvent : ButtonEvent
 {
     [SerializeField]
-    protected GameModeSO modeTransition;
+    protected DifficultyMode modeTransition;
 
 
     public override void OnPointerClick(PointerEventData eventData)
@@ -15,6 +15,6 @@ public class GameButtonEvent : ButtonEvent
         MenuController.Instance.StartCoroutine(
             MenuController.Instance.Transition(currentGroup,
             transitionGroup,
-            modeTransition));
+            GameModeController.Instance.GetGameModeSO(modeTransition)));
     }
 }
