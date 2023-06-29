@@ -6,6 +6,7 @@ using System;
 using UnityEngine.UI;
 using System.Threading.Tasks;
 using System.Linq;
+using UnityEngine.InputSystem;
 
 public enum DifficultyMode
 {
@@ -20,7 +21,7 @@ public class GameModeController : MonoBehaviour
     // "Global" instance
     public static GameModeController Instance;
 
-    private readonly int MAX_CHARS = 20;
+    private readonly int MAX_CHARS = 16;
     private readonly int MAX_SCORES = 6;
 
     [Header("Substring Datafile")]
@@ -58,6 +59,7 @@ public class GameModeController : MonoBehaviour
     [SerializeField] private GameObject normalTopScoreDisplay;
     [SerializeField] private GameObject advanceTopScoreDisplay;
 
+    public TMP_InputField InputTextField => inputTextField;
     public List<Image> ColorImages => colorImages;
     public List<TMP_Text> ColorText => colorText;
 
@@ -65,6 +67,9 @@ public class GameModeController : MonoBehaviour
     TaskCoroutine timerTask;
 
     SubstringData currentSubstring;
+
+    private bool isPlaying = false;
+    public bool IsPlaying => isPlaying;
 
     private bool isSkiping = false;
     public void SkipSubstring() => isSkiping = true;
@@ -82,9 +87,7 @@ public class GameModeController : MonoBehaviour
     int previousCorrectComment;
     int previousInccorectComment;
     int previousSkippedComment;
-
-    List<GameObject> wordsToRemove = new();
-
+    readonly List<GameObject> scoredWords = new();
 
     private void Awake()
     {
@@ -101,6 +104,7 @@ public class GameModeController : MonoBehaviour
 
         SaveLoadManager.LoadGame();
         UpdateScoresPage();
+
     }
 
     private void Start()
@@ -120,12 +124,12 @@ public class GameModeController : MonoBehaviour
         inputTextField.text = "";
         gameplayComments.text = "Ready?";
         
-        foreach(GameObject word in wordsToRemove)
+        foreach(GameObject word in scoredWords)
         {
             Destroy(word);
         }
 
-        wordsToRemove.Clear();
+        scoredWords.Clear();
 
         yield return new WaitUntil(() => loadSubstringsTask.IsCompleted);
 
@@ -142,12 +146,13 @@ public class GameModeController : MonoBehaviour
             yield return null;
         }
 
+        isPlaying = true;
+
         isSkiping = false;
         hasInput = false;
         isExiting = false;
 
         gameplayComments.text = "Go!";
-
         yield return StartCoroutine(NewSubstring());
 
         Debug.LogFormat("Input words containing: '{0}'", currentSubstring.Substring);
@@ -161,10 +166,10 @@ public class GameModeController : MonoBehaviour
         {
             int numChars = inputTextField.text.Length;
 
-            if (Event.current.isKey && Event.current.type == EventType.KeyDown)
-            {
-                Debug.Log(Event.current.keyCode);
-            }
+            //if (Event.current.isKey && Event.current.type == EventType.KeyDown)
+            //{
+            //    Debug.Log(Event.current.keyCode);
+            //}
 
             if (numChars > MAX_CHARS)
             {
@@ -244,18 +249,19 @@ public class GameModeController : MonoBehaviour
 
 
                     var wordContainer = Instantiate(scoredWordPrefab, scoredWordList.transform);
-                    wordsToRemove.Add(wordContainer);
+                    scoredWords.Add(wordContainer);
                     var wordComponents = wordContainer.GetComponentsInChildren<TMP_Text>();
 
-                    wordComponents[0].richText = true;
-                    wordComponents[0].text = input;
-                    wordComponents[0].text = wordComponents[0].text.Replace(substringText.text, 
+                    wordComponents[0].text = '#' + (scoredWords.Count).ToString() + '.';
+                    wordComponents[1].richText = true;
+                    wordComponents[1].text = input;
+                    wordComponents[1].text = wordComponents[1].text.Replace(substringText.text, 
                                             "<color=blue>" + substringText.text + "</color>");
 
                     Debug.Log("CURRENT SUBSTRING: " + substringText.text);
 
 
-                    wordComponents[1].text = input.Length.ToString();
+                    wordComponents[2].text = input.Length.ToString();
 
 
 
@@ -293,6 +299,9 @@ public class GameModeController : MonoBehaviour
             if (isExiting)
             {
                 if (timerTask.Running) timerTask.Stop();
+
+                isPlaying = false;
+
                 yield return StartCoroutine((MenuController.Instance.Transition(
                     MenuController.Instance.GameGroup,
                     MenuController.Instance.MainGroup)));
@@ -305,6 +314,7 @@ public class GameModeController : MonoBehaviour
         }
 
         //Timer has ran out, save and display scores
+        isPlaying = false;
 
         //Results Page updates
         difficultyResult.text = gameMode.ModeName;
@@ -337,7 +347,6 @@ public class GameModeController : MonoBehaviour
 
         SaveLoadManager.Save();
         UpdateScoresPage();
-
 
         yield return StartCoroutine((MenuController.Instance.Transition(
             MenuController.Instance.GameGroup,

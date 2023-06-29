@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: 2
   modeName: Normal
-  maxTime: 10
+  maxTime: 120
   color: {r: 0.51731044, g: 0.8773585, b: 0.87242633, a: 1}
   gradient:
     serializedVersion: 2

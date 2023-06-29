@@ -5,19 +5,27 @@ using UnityEngine;
 
 public class OnScreenKey : MonoBehaviour
 {
-    [SerializeField] TMP_InputField textField;
+    GameModeController gameModeController;
+    TMP_InputField inputTextField;
+
+    private void Start()
+    {
+        gameModeController = GameModeController.Instance;
+        inputTextField = gameModeController.InputTextField;
+    }
 
     public void KeyInput(string keyValue)
     {
-        textField.text += keyValue;
+        if(gameModeController.IsPlaying)
+            inputTextField.text += keyValue;
     }
 
     public void BackspaceInput()
     {
-        if (textField.text.Length > 0)
+        if (gameModeController.IsPlaying && inputTextField.text.Length > 0)
         {
             Debug.Log("CHECK");
-            textField.text = textField.text.Remove(textField.text.Length - 1, 1);
+            inputTextField.text = inputTextField.text.Remove(inputTextField.text.Length - 1, 1);
         }
     }
 }
