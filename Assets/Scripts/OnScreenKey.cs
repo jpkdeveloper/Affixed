@@ -24,7 +24,6 @@ public class OnScreenKey : MonoBehaviour
     {
         if (gameModeController.IsPlaying && inputTextField.text.Length > 0)
         {
-            Debug.Log("CHECK");
             inputTextField.text = inputTextField.text.Remove(inputTextField.text.Length - 1, 1);
         }
     }

@@ -25,7 +25,7 @@ public class GameModeController : MonoBehaviour
     private readonly int MAX_SCORES = 6;
 
     [Header("Substring Datafile")]
-    [SerializeField] private SubstringStorageSO substringSO;
+    [SerializeField] private SubstringStorage substrings;
 
     [Header("Game Modes")]
     [SerializeField] private GameModeSO casualGameMode;
@@ -109,13 +109,13 @@ public class GameModeController : MonoBehaviour
 
     private void Start()
     {
-        loadSubstringsTask = substringSO.Load();
+        //loadSubstringsTask = substrings.Load();
     }
 
     public IEnumerator ModeStart(GameModeSO gameMode)
     {
 
-        //Set Defaults
+        //Set default text values
         modeText.text = gameMode.ModeName;
         timeText.text = "Time: " + gameMode.MaxTime;
         scoreText.text = "Score: 0";
@@ -123,15 +123,15 @@ public class GameModeController : MonoBehaviour
         substringText.text = "...";
         inputTextField.text = "";
         gameplayComments.text = "Ready?";
-        
-        foreach(GameObject word in scoredWords)
+
+        foreach (GameObject word in scoredWords)
         {
             Destroy(word);
         }
 
         scoredWords.Clear();
 
-        yield return new WaitUntil(() => loadSubstringsTask.IsCompleted);
+        //yield return new WaitUntil(() => loadSubstringsTask.IsCompleted);
 
         int score = 0;
         int words = 0;
@@ -145,9 +145,9 @@ public class GameModeController : MonoBehaviour
 
             yield return null;
         }
-
+        
+        //Set default bool values
         isPlaying = true;
-
         isSkiping = false;
         hasInput = false;
         isExiting = false;
@@ -155,8 +155,6 @@ public class GameModeController : MonoBehaviour
         gameplayComments.text = "Go!";
         yield return StartCoroutine(NewSubstring());
 
-        Debug.LogFormat("Input words containing: '{0}'", currentSubstring.Substring);
-        Debug.LogFormat("Possible answers: '{0}'", currentSubstring.Answers.Count);
         scoreText.text = string.Format("Score: {0}", score.ToString());
         HashSet<string> inputAnswers = new();
 
@@ -202,13 +200,13 @@ public class GameModeController : MonoBehaviour
                 gameplayComments.text = skippedComments[index];
 
                 yield return StartCoroutine(NewSubstring());
-                skips++;
                 isSkiping = false;
+                skips++;
             }
 
             else if (hasInput)
             {
-
+                Debug.Log("CURRENT STRING: " + inputTextField.text);
                 string input = inputTextField.text;
                 inputTextField.text = "";
 
@@ -216,7 +214,6 @@ public class GameModeController : MonoBehaviour
 
                 else if (currentSubstring.Answers.Contains(input))
                 {
-                    Debug.Log("YES");
                     inputAnswers.Add(input);
 
                     score += input.Length;
@@ -258,7 +255,6 @@ public class GameModeController : MonoBehaviour
                     wordComponents[1].text = wordComponents[1].text.Replace(substringText.text, 
                                             "<color=blue>" + substringText.text + "</color>");
 
-                    Debug.Log("CURRENT SUBSTRING: " + substringText.text);
 
 
                     wordComponents[2].text = input.Length.ToString();
@@ -296,7 +292,7 @@ public class GameModeController : MonoBehaviour
             }
 
             //Player has exited the current game via escape, so terminate current game without saving score and return to the menu
-            if (isExiting)
+            else if (isExiting)
             {
                 if (timerTask.Running) timerTask.Stop();
 
@@ -357,7 +353,7 @@ public class GameModeController : MonoBehaviour
 
     public IEnumerator NewSubstring()
     {
-        currentSubstring = substringSO.GetRandom(Difficulty.Medium);
+        currentSubstring = substrings.GetRandom(Difficulty.Easy);
 
         float counter = 0;
 
@@ -382,6 +378,9 @@ public class GameModeController : MonoBehaviour
 
             yield return null;
         }
+
+        Debug.LogFormat("Input words containing: '{0}'", currentSubstring.Substring);
+        Debug.LogFormat("Possible answers: '{0}'", currentSubstring.Answers.Count);
 
         yield break;
     }

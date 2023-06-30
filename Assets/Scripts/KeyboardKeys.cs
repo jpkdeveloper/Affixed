@@ -88,6 +88,8 @@ public class KeyboardKeys : MonoBehaviour
     }
     private void AlphaInput(InputAction.CallbackContext ctx)
     {
+        Debug.Log("KEY PRESSED: " + alphaDict[ctx.action]);
+
         if (gameModeController.IsPlaying)
             inputTextField.text += alphaDict[ctx.action];
     }
