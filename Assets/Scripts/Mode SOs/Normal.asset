@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Normal
   m_EditorClassIdentifier: 
   id: 2
+  difficulty: 1
   modeName: Normal
   maxTime: 120
   color: {r: 0.51731044, g: 0.8773585, b: 0.87242633, a: 1}

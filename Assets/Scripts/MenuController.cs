@@ -73,7 +73,7 @@ public class MenuController : MonoBehaviour
 
                 else
                 {
-                    GameModeController.Instance.ExitMode();
+                    GameModeController.Instance.ExitInput();
                 }
             }
 

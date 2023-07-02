@@ -8,12 +8,6 @@ using System.Threading.Tasks;
 using System.Linq;
 using UnityEngine.InputSystem;
 
-public enum DifficultyMode
-{
-    Casual = 0,
-    Normal = 1,
-    Advance = 2,
-}
 
 public class GameModeController : MonoBehaviour
 {
@@ -68,17 +62,15 @@ public class GameModeController : MonoBehaviour
 
     SubstringData currentSubstring;
 
+
     private bool isPlaying = false;
-    public bool IsPlaying => isPlaying;
 
     private bool isSkiping = false;
-    public void SkipSubstring() => isSkiping = true;
 
     private bool hasInput = false;
-    public void EnterInput() => hasInput = true;
 
     private bool isExiting = false;
-    public void ExitMode() => isExiting = true;
+
 
     readonly string[] correctComments = new string[] { "Nice! ", "Great! ", "Awesome! ", "Amazing! ", "Cool! ", "Superb! ", "Terrific! " };
     readonly string[] incorrectComments = new string[] { "Incorrect!", "Try Again!", "Wrong!", "Invalid!" };
@@ -153,7 +145,7 @@ public class GameModeController : MonoBehaviour
         isExiting = false;
 
         gameplayComments.text = "Go!";
-        yield return StartCoroutine(NewSubstring());
+        yield return StartCoroutine(NewSubstring(gameMode));
 
         scoreText.text = string.Format("Score: {0}", score.ToString());
         HashSet<string> inputAnswers = new();
@@ -199,7 +191,7 @@ public class GameModeController : MonoBehaviour
 
                 gameplayComments.text = skippedComments[index];
 
-                yield return StartCoroutine(NewSubstring());
+                yield return StartCoroutine(NewSubstring(gameMode));
                 isSkiping = false;
                 skips++;
             }
@@ -261,7 +253,7 @@ public class GameModeController : MonoBehaviour
 
 
 
-                    yield return StartCoroutine(NewSubstring());
+                    yield return StartCoroutine(NewSubstring(gameMode));
 
                 }
 
@@ -351,9 +343,9 @@ public class GameModeController : MonoBehaviour
         yield break;
     }
 
-    public IEnumerator NewSubstring()
+    public IEnumerator NewSubstring(GameModeSO gameMode)
     {
-        currentSubstring = substrings.GetRandom(Difficulty.Easy);
+        currentSubstring = substrings.GetRandom(gameMode.Difficulty);
 
         float counter = 0;
 
@@ -434,16 +426,47 @@ public class GameModeController : MonoBehaviour
         }
     }
 
-    public GameModeSO GetGameModeSO(DifficultyMode difficultyMode)
+    public GameModeSO GetGameModeSO(Difficulty difficulty)
     {
-        GameModeSO difficulty = difficultyMode switch
+        GameModeSO difficultyMode = difficulty switch
         {
-            DifficultyMode.Casual => casualGameMode,
-            DifficultyMode.Normal => normalGameMode,
-            DifficultyMode.Advance => advanceGameMode,
+            Difficulty.Easy => casualGameMode,
+            Difficulty.Medium => normalGameMode,
+            Difficulty.Hard => advanceGameMode,
             _ => throw new NotImplementedException(),
         };
 
-        return difficulty;
+        return difficultyMode;
+    }
+
+    public void AlphaInput(string text)
+    {
+        if (isPlaying)
+            inputTextField.text += text;
+    }
+
+    public void DeleteInput()
+    {
+        if (isPlaying && inputTextField.text.Length > 0)
+        {
+            inputTextField.text = inputTextField.text.Remove(inputTextField.text.Length - 1, 1);
+        }
+    }
+
+    public void EnterInput()
+    {
+        if (isPlaying)
+            hasInput = true;
+    }
+    public void SkipInput()
+    {
+        if (isPlaying)
+            isSkiping = true;
+    }
+
+    public void ExitInput()
+    {
+        if (isPlaying)
+            isExiting = true;
     }
 }

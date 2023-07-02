@@ -6,25 +6,13 @@ using UnityEngine;
 public class OnScreenKey : MonoBehaviour
 {
     GameModeController gameModeController;
-    TMP_InputField inputTextField;
 
     private void Start()
     {
         gameModeController = GameModeController.Instance;
-        inputTextField = gameModeController.InputTextField;
     }
 
-    public void KeyInput(string keyValue)
-    {
-        if(gameModeController.IsPlaying)
-            inputTextField.text += keyValue;
-    }
-
-    public void BackspaceInput()
-    {
-        if (gameModeController.IsPlaying && inputTextField.text.Length > 0)
-        {
-            inputTextField.text = inputTextField.text.Remove(inputTextField.text.Length - 1, 1);
-        }
-    }
+    public void AlphaKeyInput(string keyValue) => gameModeController.AlphaInput(keyValue);
+    public void BackspaceKeyInput() => gameModeController.DeleteInput();
+    public void EnterKeyInput() => gameModeController.EnterInput();
 }

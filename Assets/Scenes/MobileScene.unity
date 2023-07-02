@@ -1096,9 +1096,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -3854,9 +3854,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -4427,9 +4427,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -4785,9 +4785,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -5172,9 +5172,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -5752,9 +5752,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -6150,9 +6150,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -6537,9 +6537,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -7099,9 +7099,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -7806,9 +7806,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -12289,9 +12289,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -14241,9 +14241,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -15647,9 +15647,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -15802,9 +15802,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -15957,9 +15957,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -16112,9 +16112,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -16551,9 +16551,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -18118,9 +18118,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -19025,9 +19025,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -19633,9 +19633,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -19885,9 +19885,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -21240,9 +21240,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -24301,7 +24301,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 868183794}
         m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
-        m_MethodName: SkipSubstring
+        m_MethodName: SkipInput
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -24815,9 +24815,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -25607,9 +25607,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -25762,9 +25762,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: BackspaceInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: DeleteInput
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -25917,9 +25917,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -26328,9 +26328,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 941898016}
-        m_TargetAssemblyTypeName: OnScreenKey, Assembly-CSharp
-        m_MethodName: KeyInput
+      - m_Target: {fileID: 868183794}
+        m_TargetAssemblyTypeName: GameModeController, Assembly-CSharp
+        m_MethodName: AlphaInput
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -28301,7 +28301,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   currentGroup: {fileID: 379100259}
   transitionGroup: {fileID: 458448769085993562}
-  modeTransition: 0
+  difficulty: 0
 --- !u!114 &2776638242563830655
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28386,7 +28386,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   currentGroup: {fileID: 379100259}
   transitionGroup: {fileID: 458448769085993562}
-  modeTransition: 1
+  difficulty: 1
 --- !u!114 &2776638242628993352
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28835,7 +28835,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   currentGroup: {fileID: 379100259}
   transitionGroup: {fileID: 458448769085993562}
-  modeTransition: 2
+  difficulty: 2
 --- !u!114 &2776638243148733281
 MonoBehaviour:
   m_ObjectHideFlags: 0

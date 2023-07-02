@@ -14,6 +14,8 @@ public class KeyboardKeys : MonoBehaviour
 
     private Dictionary<InputAction, string> alphaDict;
 
+
+
     private void Start()
     {
         gameModeController = GameModeController.Instance;
@@ -22,32 +24,32 @@ public class KeyboardKeys : MonoBehaviour
         keyboardInput = new();
 
         //Keyboard Event Assignment
-        keyboardInput.Map.Key_Q.performed += AlphaInput;
-        keyboardInput.Map.Key_W.performed += AlphaInput;
-        keyboardInput.Map.Key_E.performed += AlphaInput;
-        keyboardInput.Map.Key_R.performed += AlphaInput;
-        keyboardInput.Map.Key_T.performed += AlphaInput;
-        keyboardInput.Map.Key_Y.performed += AlphaInput;
-        keyboardInput.Map.Key_U.performed += AlphaInput;
-        keyboardInput.Map.Key_I.performed += AlphaInput;
-        keyboardInput.Map.Key_O.performed += AlphaInput;
-        keyboardInput.Map.Key_P.performed += AlphaInput;
-        keyboardInput.Map.Key_A.performed += AlphaInput;
-        keyboardInput.Map.Key_S.performed += AlphaInput;
-        keyboardInput.Map.Key_D.performed += AlphaInput;
-        keyboardInput.Map.Key_F.performed += AlphaInput;
-        keyboardInput.Map.Key_G.performed += AlphaInput;
-        keyboardInput.Map.Key_H.performed += AlphaInput;
-        keyboardInput.Map.Key_J.performed += AlphaInput;
-        keyboardInput.Map.Key_K.performed += AlphaInput;
-        keyboardInput.Map.Key_L.performed += AlphaInput;
-        keyboardInput.Map.Key_Z.performed += AlphaInput;
-        keyboardInput.Map.Key_X.performed += AlphaInput;
-        keyboardInput.Map.Key_C.performed += AlphaInput;
-        keyboardInput.Map.Key_V.performed += AlphaInput;
-        keyboardInput.Map.Key_B.performed += AlphaInput;
-        keyboardInput.Map.Key_N.performed += AlphaInput;
-        keyboardInput.Map.Key_M.performed += AlphaInput;
+        keyboardInput.Map.Key_Q.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_W.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_E.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_R.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_T.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_Y.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_U.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_I.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_O.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_P.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_A.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_S.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_D.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_F.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_G.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_H.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_J.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_K.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_L.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_Z.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_X.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_C.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_V.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_B.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_N.performed += AlphaKeyInput;
+        keyboardInput.Map.Key_M.performed += AlphaKeyInput;
 
         alphaDict = new Dictionary<InputAction, string>
         {
@@ -79,43 +81,17 @@ public class KeyboardKeys : MonoBehaviour
             [keyboardInput.Map.Key_M] = "m",
         };
 
-        keyboardInput.Map.Key_Backspace.performed += BackspaceInput;
-        keyboardInput.Map.Key_Enter.performed += EnterInput;
-        keyboardInput.Map.Key_Esc.performed += EscapeInput;
-        keyboardInput.Map.Key_Space.performed += SpaceInput;
+        keyboardInput.Map.Key_Backspace.performed += BackspaceKeyInput;
+        keyboardInput.Map.Key_Enter.performed += EnterKeyInput;
+        keyboardInput.Map.Key_Esc.performed += EscapeKeyInput;
+        keyboardInput.Map.Key_Space.performed += SpaceKeyInput;
 
         keyboardInput.Enable();
     }
-    private void AlphaInput(InputAction.CallbackContext ctx)
-    {
-        Debug.Log("KEY PRESSED: " + alphaDict[ctx.action]);
 
-        if (gameModeController.IsPlaying)
-            inputTextField.text += alphaDict[ctx.action];
-    }
-
-    private void BackspaceInput(InputAction.CallbackContext ctx)
-    {
-        if (gameModeController.IsPlaying && inputTextField.text.Length > 0)
-        {
-            inputTextField.text = inputTextField.text.Remove(inputTextField.text.Length - 1, 1);
-        }
-    }
-
-    private void EnterInput(InputAction.CallbackContext ctx)
-    {
-        if (gameModeController.IsPlaying)
-            gameModeController.EnterInput();
-    }
-    private void SpaceInput(InputAction.CallbackContext ctx)
-    {
-        if (gameModeController.IsPlaying)
-            gameModeController.SkipSubstring();
-    }
-
-    private void EscapeInput(InputAction.CallbackContext ctx)
-    {
-        if (gameModeController.IsPlaying)
-            gameModeController.ExitMode();
-    }
+    private void AlphaKeyInput(InputAction.CallbackContext ctx) => gameModeController.AlphaInput(alphaDict[ctx.action]);
+    private void BackspaceKeyInput(InputAction.CallbackContext ctx) => gameModeController.DeleteInput();
+    private void EnterKeyInput(InputAction.CallbackContext ctx) => gameModeController.EnterInput();
+    private void SpaceKeyInput(InputAction.CallbackContext ctx) => gameModeController.SkipInput();
+    private void EscapeKeyInput(InputAction.CallbackContext ctx) => gameModeController.ExitInput();
 }
