@@ -202,9 +202,11 @@ public class GameModeController : MonoBehaviour
                 string input = inputTextField.text;
                 inputTextField.text = "";
 
-                if (input.Length == 0) { /*continue*/ }
-
-                else if (currentSubstring.Answers.Contains(input))
+                if (input.Length == 0)
+                {
+                    // continue
+                }
+                else if (currentSubstring.answers.Contains(input))
                 {
                     inputAnswers.Add(input);
 
@@ -345,7 +347,7 @@ public class GameModeController : MonoBehaviour
 
     public IEnumerator NewSubstring(GameModeSO gameMode)
     {
-        currentSubstring = substrings.GetRandom(gameMode.Difficulty);
+        currentSubstring = substrings.LoadRandomSubstring();
 
         float counter = 0;
 
@@ -358,7 +360,7 @@ public class GameModeController : MonoBehaviour
             yield return null;
         }
 
-        substringText.text = currentSubstring.Substring;
+        substringText.text = currentSubstring.substring;
 
         counter = 0;
 
@@ -371,8 +373,8 @@ public class GameModeController : MonoBehaviour
             yield return null;
         }
 
-        Debug.LogFormat("Input words containing: '{0}'", currentSubstring.Substring);
-        Debug.LogFormat("Possible answers: '{0}'", currentSubstring.Answers.Count);
+        Debug.LogFormat("Input words containing: '{0}'", currentSubstring.substring);
+        Debug.LogFormat("Possible answers: '{0}'", currentSubstring.answers.Count);
 
         yield break;
     }
@@ -435,6 +437,8 @@ public class GameModeController : MonoBehaviour
             Difficulty.Hard => advanceGameMode,
             _ => throw new NotImplementedException(),
         };
+
+        substrings.LoadDifficulty(difficulty);
 
         return difficultyMode;
     }

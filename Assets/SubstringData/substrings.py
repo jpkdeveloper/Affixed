@@ -1,10 +1,19 @@
 from collections import Counter
+import zipfile
+import string
+import shutil
+import os
 
 # for substring_size in range(2, 5):
 substring_size = 3
+num_difficulties = 3
 words = list()
 common_words = set()
 substrings = set()
+
+base_dir = os.getcwd()
+data_path = os.path.join(base_dir, 'data')
+substrings_path = os.path.join(data_path, 'substrings')
 
 with open('words.txt', 'r') as file:
     for line in file:
@@ -59,28 +68,56 @@ for i, (substring, difficulty) in enumerate(substrings_by_difficulty):
         total_substrings = i
         break
 
-num_difficulties = 3
-files = list()
+if os.path.exists('data'):
+    shutil.rmtree('data')
+
+os.makedirs(substrings_path)
+
+difficulty_strings = {}
 for i in range(num_difficulties):
-    files.append(open('WordData{}.json'.format(i), 'w'))
+    difficulty_strings[i] = list()
 
-for file in files:
-    file.write('[\n')
-
+os.chdir(substrings_path)
 for i in range(total_substrings):
     (substring, difficulty) = substrings_by_difficulty[i]
     answer_count = substring_count[substring]
-    file = files[int(i / (total_substrings / num_difficulties))]
-    file.write('\t{\n')
-    file.write('\t\t"Substring": "{}",\n'.format(substring))
-    file.write('\t\t"Difficulty": "{}",\n'.format(difficulty))
-    file.write('\t\t"Answers": [\n')
-    for j, word in enumerate(words_with_substring[substring]):
-        file.write('\t\t\t"{}"'.format(word))
-        if j < answer_count - 1:
-            file.write(',')
-        file.write('\n')
-    file.write('\t\t]\n\t},\n')
+    difficulty_idx = int(i / (total_substrings / num_difficulties))
+    difficulty_strings[difficulty_idx].append(substring)
+    json_file_name = f'{substring}_.json'
+    with open(json_file_name, 'w') as f:
+        f.write('{\n')
+        f.write(f'\t"substring": "{substring}",\n')
+        f.write(f'\t"difficulty": "{difficulty}",\n')
+        f.write(f'\t"answers": [\n')
+        for j, word in enumerate(words_with_substring[substring]):
+            f.write(f'\t\t"{word}"')
+            if j < answer_count - 1:
+                f.write(',')
+            f.write('\n')
+        f.write('\t]\n')
+        f.write('}')
 
-for file in files:
-    file.write(']\n')
+    zip_file_name = f'{substring}_.zip'
+    with zipfile.ZipFile(zip_file_name, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as f:
+        f.write(json_file_name, arcname=json_file_name)
+    os.remove(json_file_name)
+
+os.chdir(data_path)
+for i in range(num_difficulties):
+    json_file_name = f'difficulty_{i}.json'
+    with open(json_file_name, 'w') as f:
+        f.write('{\n')
+        f.write(f'\t"difficulty": "{i}",\n')
+        f.write('\t"substrings": [\n')
+        for j, substring in enumerate(difficulty_strings[i]):
+            f.write(f'\t\t"{substring}"')
+            if j < len(difficulty_strings[i]) - 1:
+                f.write(',')
+            f.write('\n')
+        f.write('\t]\n')
+        f.write('}')
+
+    zip_file_name = f'difficulty_{i}.zip'
+    with zipfile.ZipFile(zip_file_name, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as f:
+        f.write(json_file_name, arcname=json_file_name)
+    os.remove(json_file_name)

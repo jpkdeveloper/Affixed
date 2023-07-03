@@ -5,7 +5,7 @@ public class AotTypeEnforcer : MonoBehaviour
 {
     public void Awake()
     {
-        AotHelper.EnsureList<Substrings>();
-        AotHelper.EnsureList<SubstringData>();
+        AotHelper.EnsureList<DifficultyData>();
+        AotHelper.EnsureList<SubstringRawData>();
     }
 }
