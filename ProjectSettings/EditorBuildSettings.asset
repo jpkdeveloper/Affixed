@@ -8,5 +8,8 @@ EditorBuildSettings:
   - enabled: 0
     path: 
     guid: 00000000000000000000000000000000
+  - enabled: 1
+    path: Assets/Scenes/MobileScene.unity
+    guid: a4ecc311fe71de74f9c3b6dcbb98abcb
   m_configObjects:
     com.unity.adaptiveperformance.simulator.provider_settings: {fileID: 11400000, guid: d4632279d6500134185068e078c96371, type: 2}

@@ -1,9 +1,10 @@
 using UnityEngine;
 using System.IO;
 using System.Collections.Generic;
-using Newtonsoft.Json;
 using System.IO.Compression;
-using System.Runtime.InteropServices.ComTypes;
+using UnityEngine.Networking;
+using System;
+using System.Collections;
 
 public enum Difficulty
 {
@@ -12,6 +13,7 @@ public enum Difficulty
     Hard
 }
 
+[Serializable]
 public struct DifficultyData
 {
     public int difficulty;
@@ -25,6 +27,7 @@ public struct SubstringData
     public HashSet<string> answers;
 }
 
+[Serializable]
 public struct SubstringRawData
 {
     public string substring;
@@ -58,7 +61,7 @@ public class SubstringStorage : MonoBehaviour
     {
         string zipPath = Path.Combine(difficultyFile[difficulty]);
         string jsonString = ParseJsonZip(zipPath);
-        difficultyData = JsonConvert.DeserializeObject<DifficultyData>(jsonString);
+        difficultyData = JsonUtility.FromJson<DifficultyData>(jsonString);
     }
 
     public SubstringData LoadRandomSubstring()
@@ -66,7 +69,7 @@ public class SubstringStorage : MonoBehaviour
         string substring = difficultyData.substrings[rng.Next(difficultyData.substrings.Count)];
         string zipPath = Path.Combine("substrings", substring+"_.zip");
         string jsonString = ParseJsonZip(zipPath);
-        SubstringRawData substringRawData = JsonConvert.DeserializeObject<SubstringRawData>(jsonString);
+        SubstringRawData substringRawData = JsonUtility.FromJson<SubstringRawData>(jsonString);
 
         SubstringData substringData = new()
         {
@@ -78,9 +81,57 @@ public class SubstringStorage : MonoBehaviour
         return substringData;
     }
 
+    private IEnumerator SendRequest(string url)
+    {
+        using UnityWebRequest request = UnityWebRequest.Get(url);
+        yield return request.SendWebRequest();
+
+        if (request.result == UnityWebRequest.Result.ConnectionError)
+        {
+            // handle failure
+        }
+        else
+        {
+            try
+            {
+                // entire file is returned via downloadHandler
+                //string fileContents = request.downloadHandler.text;
+                // or
+                //byte[] fileContents = request.downloadHandler.data;
+
+                // do whatever you need to do with the file contents
+                if (loadAsset(fileContents))
+                    isAssetRead = true;
+            }
+            catch (Exception ex)
+            {
+                // handle failure
+            }
+        }
+    }
+
     // zipFilePath must be a path relative to the StreamingAssets folder
     private string ParseJsonZip(string zipFilePath)
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        UnityWebRequest webRequest = UnityWebRequest.Get(Application.streamingAssetsPath+"/"+zipFilePath);
+        var request = webRequest.SendWebRequest();
+        while (!request.isDone);
+        switch (webRequest.result)
+        {
+            case UnityWebRequest.Result.ConnectionError:
+            case UnityWebRequest.Result.DataProcessingError:
+                Debug.LogError("Error: " + webRequest.error);
+                return null;
+            case UnityWebRequest.Result.ProtocolError:
+                Debug.LogError("HTTP Error: " + webRequest.error);
+                return null;
+            case UnityWebRequest.Result.Success:
+                Debug.Log("Received: " + webRequest.downloadHandler.text);
+                zipData = webRequest.downloadHandler.data;
+                break;
+        }
+#else
         if (!BetterStreamingAssets.FileExists(zipFilePath))
         {
             Debug.LogErrorFormat("Streaming asset not found: {0}", zipFilePath);
@@ -93,5 +144,6 @@ public class SubstringStorage : MonoBehaviour
         Stream jsonFileStream = archive.Entries[0].Open();
         using StreamReader reader = new(jsonFileStream);
         return reader.ReadToEnd();
+#endif
     }
 }

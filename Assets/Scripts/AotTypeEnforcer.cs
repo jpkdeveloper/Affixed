@@ -1,11 +1,10 @@
-using Newtonsoft.Json.Utilities;
 using UnityEngine;
 
 public class AotTypeEnforcer : MonoBehaviour
 {
     public void Awake()
     {
-        AotHelper.EnsureList<DifficultyData>();
-        AotHelper.EnsureList<SubstringRawData>();
+        //AotHelper.EnsureList<DifficultyData>();
+        //AotHelper.EnsureList<SubstringRawData>();
     }
 }
