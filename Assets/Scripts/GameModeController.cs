@@ -123,7 +123,6 @@ public class GameModeController : MonoBehaviour
 
         scoredWords.Clear();
 
-        //yield return new WaitUntil(() => loadSubstringsTask.IsCompleted);
 
         int score = 0;
         int words = 0;
@@ -198,7 +197,6 @@ public class GameModeController : MonoBehaviour
 
             else if (hasInput)
             {
-                Debug.Log("CURRENT STRING: " + inputTextField.text);
                 string input = inputTextField.text;
                 inputTextField.text = "";
 
