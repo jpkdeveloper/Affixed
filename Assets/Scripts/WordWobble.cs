@@ -40,7 +40,7 @@ public class WordWobble : MonoBehaviour
     {
         tmp.ForceMeshUpdate();
 
-        Debug.Log(tmp.textInfo.characterCount);
+        //Debug.Log(tmp.textInfo.characterCount);
 
         for (int i = 0; i < tmp.textInfo.characterCount; i++)
         {

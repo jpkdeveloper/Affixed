@@ -5,19 +5,32 @@ using System.IO.Compression;
 using UnityEngine.Networking;
 using System;
 using System.Collections;
+using Better.StreamingAssets;
+using System.Runtime.Serialization.Formatters.Binary;
+using System.Threading.Tasks;
 
 public enum Difficulty
 {
-    Easy,
-    Medium,
-    Hard
+    Easy=0,
+    Medium=1,
+    Hard=2
 }
 
 [Serializable]
 public struct DifficultyData
 {
     public int difficulty;
-    public List<string> substrings;
+    [SerializeField]
+    public string[] substrings;
+}
+
+[Serializable]
+public struct SubstringRawData
+{
+    public string substring;
+    public int difficulty;
+    [SerializeField]
+    public string[] answers;
 }
 
 public struct SubstringData
@@ -27,123 +40,104 @@ public struct SubstringData
     public HashSet<string> answers;
 }
 
-[Serializable]
-public struct SubstringRawData
-{
-    public string substring;
-    public int difficulty;
-    public List<string> answers;
-}
-
 public class SubstringStorage : MonoBehaviour
 {
+    [InspectorButton("OnSerializeSubstringData")]
+    public bool serialize;
+
     public int MinimumAnswerCount => minimumAnswerCount;
 
     [SerializeField] private int minimumAnswerCount = 150;
 
     private readonly System.Random rng = new();
-    private Dictionary<Difficulty, string> difficultyFile;
-    private DifficultyData difficultyData;
+    private readonly string[] difficultyFilenames =
+    {
+        "difficulty_0",
+        "difficulty_1",
+        "difficulty_2"
+    };
+    private DifficultyData[] difficultyData;
 
-    private void Start()
+    private Difficulty currentDifficulty = Difficulty.Medium;
+    private Task[] loadDifficultyTasks;
+
+    private void Awake()
     {
         BetterStreamingAssets.Initialize();
+        loadDifficultyTasks = StartLoadDifficulties();
+    }
 
-        difficultyFile = new()
+    public Task[] StartLoadDifficulties()
+    {
+        difficultyData = new DifficultyData[difficultyFilenames.Length];
+        return new Task[]
         {
-            { Difficulty.Easy, "difficulty_0.zip" },
-            { Difficulty.Medium, "difficulty_1.zip" },
-            { Difficulty.Hard, "difficulty_2.zip" },
+            LoadDifficultyFile(Difficulty.Easy),
+            LoadDifficultyFile(Difficulty.Medium),
+            LoadDifficultyFile(Difficulty.Hard),
         };
     }
 
-    public void LoadDifficulty(Difficulty difficulty)
+    public async Task WaitLoadDifficulitiesComplete()
     {
-        string zipPath = Path.Combine(difficultyFile[difficulty]);
-        string jsonString = ParseJsonZip(zipPath);
-        difficultyData = JsonUtility.FromJson<DifficultyData>(jsonString);
+        await Task.WhenAll(loadDifficultyTasks);
     }
 
-    public SubstringData LoadRandomSubstring()
+    public async Task LoadDifficultyFile(Difficulty difficulty)
     {
-        string substring = difficultyData.substrings[rng.Next(difficultyData.substrings.Count)];
-        string zipPath = Path.Combine("substrings", substring+"_.zip");
-        string jsonString = ParseJsonZip(zipPath);
-        SubstringRawData substringRawData = JsonUtility.FromJson<SubstringRawData>(jsonString);
+        await Task.Run(() =>
+        {
+            Stream fileStream = BetterStreamingAssets.OpenRead(difficultyFilenames[(int)difficulty]+".bytes");
+            BinaryFormatter bf = new();
+            difficultyData[(int)difficulty] = (DifficultyData)bf.Deserialize(fileStream);
+        });
+    }
 
+    public void SetDifficulty(Difficulty difficulty) {
+        currentDifficulty = difficulty;
+    }
+
+    public async Task<SubstringData> LoadRandomSubstringAsync()
+    {
+        await WaitLoadDifficulitiesComplete();
+
+        string substring = difficultyData[(int)currentDifficulty].substrings[rng.Next(difficultyData[(int)currentDifficulty].substrings.Length)];
+        Stream fileStream = BetterStreamingAssets.OpenRead(Path.Combine("substrings", substring+"_.bytes"));
+        BinaryFormatter bf = new();
+        SubstringRawData substringRawData = (SubstringRawData)bf.Deserialize(fileStream);
         SubstringData substringData = new()
         {
             substring = substringRawData.substring,
             difficulty = substringRawData.difficulty,
             answers = new(substringRawData.answers)
         };
-
         return substringData;
     }
 
-    private IEnumerator SendRequest(string url)
+    private void OnSerializeSubstringData()
     {
-        using UnityWebRequest request = UnityWebRequest.Get(url);
-        yield return request.SendWebRequest();
-
-        if (request.result == UnityWebRequest.Result.ConnectionError)
+        Debug.Log("Starting serialization...");
+        foreach (string difficultyFilename in difficultyFilenames)
         {
-            // handle failure
-        }
-        else
-        {
-            try
-            {
-                // entire file is returned via downloadHandler
-                //string fileContents = request.downloadHandler.text;
-                // or
-                //byte[] fileContents = request.downloadHandler.data;
-
-                // do whatever you need to do with the file contents
-                if (loadAsset(fileContents))
-                    isAssetRead = true;
-            }
-            catch (Exception ex)
-            {
-                // handle failure
-            }
-        }
-    }
-
-    // zipFilePath must be a path relative to the StreamingAssets folder
-    private string ParseJsonZip(string zipFilePath)
-    {
-#if UNITY_WEBGL && !UNITY_EDITOR
-        UnityWebRequest webRequest = UnityWebRequest.Get(Application.streamingAssetsPath+"/"+zipFilePath);
-        var request = webRequest.SendWebRequest();
-        while (!request.isDone);
-        switch (webRequest.result)
-        {
-            case UnityWebRequest.Result.ConnectionError:
-            case UnityWebRequest.Result.DataProcessingError:
-                Debug.LogError("Error: " + webRequest.error);
-                return null;
-            case UnityWebRequest.Result.ProtocolError:
-                Debug.LogError("HTTP Error: " + webRequest.error);
-                return null;
-            case UnityWebRequest.Result.Success:
-                Debug.Log("Received: " + webRequest.downloadHandler.text);
-                zipData = webRequest.downloadHandler.data;
-                break;
-        }
-#else
-        if (!BetterStreamingAssets.FileExists(zipFilePath))
-        {
-            Debug.LogErrorFormat("Streaming asset not found: {0}", zipFilePath);
-            return null;
+            string jsonString = File.ReadAllText(Path.Combine("SubstringData", "data", difficultyFilename+".json"));
+            DifficultyData difficultyData = JsonUtility.FromJson<DifficultyData>(jsonString);
+            FileStream fs = new(Path.Combine("Assets", "StreamingAssets", difficultyFilename+".bytes"), FileMode.Create);
+            BinaryFormatter bf = new();
+            bf.Serialize(fs, difficultyData);
+            fs.Close();
         }
 
-        byte[] zipData = BetterStreamingAssets.ReadAllBytes(zipFilePath);
-        MemoryStream zipStream = new(zipData);
-        using ZipArchive archive = new(zipStream);
-        Stream jsonFileStream = archive.Entries[0].Open();
-        using StreamReader reader = new(jsonFileStream);
-        return reader.ReadToEnd();
-#endif
+        string substringJsonDir = Path.Combine("SubstringData", "data", "substrings");
+        string[] substringJsonFiles = Directory.GetFiles(substringJsonDir, "*.json", SearchOption.TopDirectoryOnly);
+        foreach (string substringJsonFile in substringJsonFiles)
+        {
+            string jsonString = File.ReadAllText(substringJsonFile);
+            SubstringRawData substringRawData = JsonUtility.FromJson<SubstringRawData>(jsonString);
+            FileStream fs = new(Path.Combine("Assets", "StreamingAssets", "substrings", substringRawData.substring+"_.bytes"), FileMode.Create);
+            BinaryFormatter bf = new();
+            bf.Serialize(fs, substringRawData);
+            fs.Close();
+        }
+        Debug.Log("Serialization completed.");
     }
 }

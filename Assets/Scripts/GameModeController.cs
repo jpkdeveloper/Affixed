@@ -347,7 +347,8 @@ public class GameModeController : MonoBehaviour
 
     public IEnumerator NewSubstring(GameModeSO gameMode)
     {
-        currentSubstring = substrings.LoadRandomSubstring();
+        var task = Task.Run(async () => await substrings.LoadRandomSubstringAsync());
+        currentSubstring = task.Result;
 
         float counter = 0;
 
@@ -438,7 +439,7 @@ public class GameModeController : MonoBehaviour
             _ => throw new NotImplementedException(),
         };
 
-        substrings.LoadDifficulty(difficulty);
+        substrings.SetDifficulty(difficulty);
 
         return difficultyMode;
     }
