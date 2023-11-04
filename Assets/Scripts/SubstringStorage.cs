@@ -60,6 +60,8 @@ public class SubstringStorage : MonoBehaviour
 
     private Difficulty currentDifficulty = Difficulty.Medium;
     private Task[] loadDifficultyTasks;
+    private Task[] loadNextSubstringTasks;
+    private SubstringData[] nextSubstrings;
 
     private void Awake()
     {
@@ -69,27 +71,25 @@ public class SubstringStorage : MonoBehaviour
 
     public Task[] StartLoadDifficulties()
     {
+        loadNextSubstringTasks = new Task[difficultyFilenames.Length];
+        nextSubstrings = new SubstringData[difficultyFilenames.Length];
         difficultyData = new DifficultyData[difficultyFilenames.Length];
         return new Task[]
         {
-            LoadDifficultyFile(Difficulty.Easy),
-            LoadDifficultyFile(Difficulty.Medium),
-            LoadDifficultyFile(Difficulty.Hard),
+            LoadDifficulty(Difficulty.Easy),
+            LoadDifficulty(Difficulty.Medium),
+            LoadDifficulty(Difficulty.Hard),
         };
     }
 
-    public async Task WaitLoadDifficulitiesComplete()
-    {
-        await Task.WhenAll(loadDifficultyTasks);
-    }
-
-    public async Task LoadDifficultyFile(Difficulty difficulty)
+    public async Task LoadDifficulty(Difficulty difficulty)
     {
         await Task.Run(() =>
         {
             Stream fileStream = BetterStreamingAssets.OpenRead(difficultyFilenames[(int)difficulty]+".bytes");
             BinaryFormatter bf = new();
             difficultyData[(int)difficulty] = (DifficultyData)bf.Deserialize(fileStream);
+            loadNextSubstringTasks[(int)difficulty] = LoadNextSubstringAsync(difficulty);
         });
     }
 
@@ -97,21 +97,30 @@ public class SubstringStorage : MonoBehaviour
         currentDifficulty = difficulty;
     }
 
-    public async Task<SubstringData> LoadRandomSubstringAsync()
+    private async Task LoadNextSubstringAsync(Difficulty difficulty)
     {
-        await WaitLoadDifficulitiesComplete();
-
-        string substring = difficultyData[(int)currentDifficulty].substrings[rng.Next(difficultyData[(int)currentDifficulty].substrings.Length)];
-        Stream fileStream = BetterStreamingAssets.OpenRead(Path.Combine("substrings", substring+"_.bytes"));
-        BinaryFormatter bf = new();
-        SubstringRawData substringRawData = (SubstringRawData)bf.Deserialize(fileStream);
-        SubstringData substringData = new()
+        await Task.Run(() =>
         {
-            substring = substringRawData.substring,
-            difficulty = substringRawData.difficulty,
-            answers = new(substringRawData.answers)
-        };
-        return substringData;
+            string substring = difficultyData[(int)difficulty].substrings[rng.Next(difficultyData[(int)difficulty].substrings.Length)];
+            Stream fileStream = BetterStreamingAssets.OpenRead(Path.Combine("substrings", substring+"_.bytes"));
+            BinaryFormatter bf = new();
+            SubstringRawData substringRawData = (SubstringRawData)bf.Deserialize(fileStream);
+            nextSubstrings[(int)difficulty] = new SubstringData()
+            {
+                substring = substringRawData.substring,
+                difficulty = substringRawData.difficulty,
+                answers = new(substringRawData.answers)
+            };
+        });
+    }
+
+    public async Task<SubstringData> GetNextSubstringAsync()
+    {
+        await loadDifficultyTasks[(int)currentDifficulty];
+        await loadNextSubstringTasks[(int)currentDifficulty];
+        SubstringData currentSubstring = nextSubstrings[(int)currentDifficulty];
+        loadNextSubstringTasks[(int)currentDifficulty] = LoadNextSubstringAsync(currentDifficulty);
+        return currentSubstring;
     }
 
     private void OnSerializeSubstringData()

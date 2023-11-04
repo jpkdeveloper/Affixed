@@ -347,7 +347,7 @@ public class GameModeController : MonoBehaviour
 
     public IEnumerator NewSubstring(GameModeSO gameMode)
     {
-        var task = Task.Run(async () => await substrings.LoadRandomSubstringAsync());
+        var task = Task.Run(async () => await substrings.GetNextSubstringAsync());
         currentSubstring = task.Result;
 
         float counter = 0;
