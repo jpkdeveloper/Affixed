@@ -11,9 +11,9 @@ using System.Threading.Tasks;
 
 public enum Difficulty
 {
-    Easy=0,
-    Medium=1,
-    Hard=2
+    Easy = 0,
+    Medium = 1,
+    Hard = 2
 }
 
 [Serializable]
@@ -42,6 +42,9 @@ public struct SubstringData
 
 public class SubstringStorage : MonoBehaviour
 {
+    // "Global" instance
+    public static SubstringStorage Instance;
+
     [InspectorButton("OnSerializeSubstringData")]
     public bool serialize;
 
@@ -59,78 +62,103 @@ public class SubstringStorage : MonoBehaviour
     private DifficultyData[] difficultyData;
 
     private Difficulty currentDifficulty = Difficulty.Medium;
-    private Task[] loadDifficultyTasks;
-    private Task[] loadNextSubstringTasks;
     private SubstringData[] nextSubstrings;
+
+    public bool HasLoaded => hasLoaded;
+    private bool hasLoaded = false;
+
 
     private void Awake()
     {
-        BetterStreamingAssets.Initialize();
-        loadDifficultyTasks = StartLoadDifficulties();
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+        }
+
+        else
+        {
+            DontDestroyOnLoad(gameObject);
+            // Save an internal reference to the first instance of this class
+            Instance = this;
+        }
     }
 
-    public Task[] StartLoadDifficulties()
+    public void StartLoadDifficulties()
     {
-        loadNextSubstringTasks = new Task[difficultyFilenames.Length];
         nextSubstrings = new SubstringData[difficultyFilenames.Length];
         difficultyData = new DifficultyData[difficultyFilenames.Length];
-        return new Task[]
-        {
-            LoadDifficulty(Difficulty.Easy),
-            LoadDifficulty(Difficulty.Medium),
-            LoadDifficulty(Difficulty.Hard),
-        };
+
+        StartCoroutine(LoadDifficultyCoroutine(Difficulty.Easy));
+        StartCoroutine(LoadDifficultyCoroutine(Difficulty.Medium));
+        StartCoroutine(LoadDifficultyCoroutine(Difficulty.Hard));
+
+        hasLoaded = true;
+
     }
 
-    public async Task LoadDifficulty(Difficulty difficulty)
+    public IEnumerator LoadDifficultyCoroutine(Difficulty difficulty)
     {
-        await Task.Run(() =>
+
+        string filePath = Path.Combine(Application.streamingAssetsPath, difficultyFilenames[(int)difficulty] + ".bytes");
+        UnityWebRequest request = UnityWebRequest.Get(filePath);
+        yield return request.SendWebRequest();
+
+        if (request.result == UnityWebRequest.Result.Success)
         {
-            Stream fileStream = BetterStreamingAssets.OpenRead(difficultyFilenames[(int)difficulty]+".bytes");
+            Stream fileStream = new MemoryStream(request.downloadHandler.data);
             BinaryFormatter bf = new();
             difficultyData[(int)difficulty] = (DifficultyData)bf.Deserialize(fileStream);
-            loadNextSubstringTasks[(int)difficulty] = LoadNextSubstringAsync(difficulty);
-        });
+
+        }
+
+        else
+        {
+            Debug.LogError("Failed to load file: " + request.error);
+        }
     }
 
-    public void SetDifficulty(Difficulty difficulty) {
+    public void SetDifficulty(Difficulty difficulty)
+    {
         currentDifficulty = difficulty;
     }
 
-    private async Task LoadNextSubstringAsync(Difficulty difficulty)
+    public IEnumerator LoadNextSubstring(Action<SubstringData> callback)
     {
-        await Task.Run(() =>
+        string substring = difficultyData[(int)currentDifficulty].substrings[rng.Next(difficultyData[(int)currentDifficulty].substrings.Length)];
+        string filePath = Path.Combine(Application.streamingAssetsPath, "substrings", substring + "_.bytes");
+
+        UnityWebRequest request = UnityWebRequest.Get(filePath);
+        yield return request.SendWebRequest();
+
+        if (request.result == UnityWebRequest.Result.Success)
         {
-            string substring = difficultyData[(int)difficulty].substrings[rng.Next(difficultyData[(int)difficulty].substrings.Length)];
-            Stream fileStream = BetterStreamingAssets.OpenRead(Path.Combine("substrings", substring+"_.bytes"));
-            BinaryFormatter bf = new();
-            SubstringRawData substringRawData = (SubstringRawData)bf.Deserialize(fileStream);
-            nextSubstrings[(int)difficulty] = new SubstringData()
+            BinaryFormatter bf = new BinaryFormatter();
+            SubstringRawData substringRawData = (SubstringRawData)bf.Deserialize(new MemoryStream(request.downloadHandler.data));
+
+            callback?.Invoke(nextSubstrings[(int)currentDifficulty] = new()
             {
                 substring = substringRawData.substring,
                 difficulty = substringRawData.difficulty,
                 answers = new(substringRawData.answers)
-            };
-        });
+            });
+        }
+
+        else
+        {
+            Debug.LogError("Failed to load next substring: " + request.error);
+        }
+
     }
 
-    public async Task<SubstringData> GetNextSubstringAsync()
-    {
-        await loadDifficultyTasks[(int)currentDifficulty];
-        await loadNextSubstringTasks[(int)currentDifficulty];
-        SubstringData currentSubstring = nextSubstrings[(int)currentDifficulty];
-        loadNextSubstringTasks[(int)currentDifficulty] = LoadNextSubstringAsync(currentDifficulty);
-        return currentSubstring;
-    }
 
     private void OnSerializeSubstringData()
     {
         Debug.Log("Starting serialization...");
         foreach (string difficultyFilename in difficultyFilenames)
         {
-            string jsonString = File.ReadAllText(Path.Combine("SubstringData", "data", difficultyFilename+".json"));
+            string jsonString = File.ReadAllText(Path.Combine("SubstringData", "data", difficultyFilename + ".json"));
             DifficultyData difficultyData = JsonUtility.FromJson<DifficultyData>(jsonString);
-            FileStream fs = new(Path.Combine("Assets", "StreamingAssets", difficultyFilename+".bytes"), FileMode.Create);
+            FileStream fs = new(Path.Combine("Assets", "StreamingAssets", difficultyFilename + ".bytes"), FileMode.Create);
             BinaryFormatter bf = new();
             bf.Serialize(fs, difficultyData);
             fs.Close();
@@ -142,7 +170,7 @@ public class SubstringStorage : MonoBehaviour
         {
             string jsonString = File.ReadAllText(substringJsonFile);
             SubstringRawData substringRawData = JsonUtility.FromJson<SubstringRawData>(jsonString);
-            FileStream fs = new(Path.Combine("Assets", "StreamingAssets", "substrings", substringRawData.substring+"_.bytes"), FileMode.Create);
+            FileStream fs = new(Path.Combine("Assets", "StreamingAssets", "substrings", substringRawData.substring + "_.bytes"), FileMode.Create);
             BinaryFormatter bf = new();
             bf.Serialize(fs, substringRawData);
             fs.Close();

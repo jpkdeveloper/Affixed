@@ -35,30 +35,23 @@ public class WordWobble : MonoBehaviour
         set { gradient = value; }
     }
 
-    // Start is called before the first frame update
-    void Start()
+    // Update is called once per frame
+    void Update()
     {
         tmp.ForceMeshUpdate();
 
-        //Debug.Log(tmp.textInfo.characterCount);
+        charInfo.Clear();
 
         for (int i = 0; i < tmp.textInfo.characterCount; i++)
         {
             charInfo.Add(tmp.textInfo.characterInfo[i]);
         }
 
+        if(charInfo.Count <= 0)
+        {
+            return;
+        }
 
-        //for (int i = 0; i < charInfo.Count; i++)
-        //{
-        //    Debug.Log(charInfo[i].vertexIndex);
-        //}
-
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        tmp.ForceMeshUpdate();
         mesh = tmp.mesh;
         vertices = mesh.vertices;
 

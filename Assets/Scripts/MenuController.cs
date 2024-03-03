@@ -26,11 +26,13 @@ public class MenuController : MonoBehaviour
     float fadeOutTime = 0.40f;
 
     [Header("Primary Groups")]
+    [SerializeField] CanvasGroup loadingGroup;
     [SerializeField] CanvasGroup mainGroup;
     [SerializeField] CanvasGroup gameGroup;
     [SerializeField] CanvasGroup exitGroup;
     [SerializeField] CanvasGroup resultGroup;
 
+    public CanvasGroup LoadingGroup => loadingGroup;
     public CanvasGroup MainGroup => mainGroup;
     public CanvasGroup GameGroup => gameGroup;
     public CanvasGroup ExitGroup => exitGroup;
@@ -99,49 +101,50 @@ public class MenuController : MonoBehaviour
         }
 
         isTransitioning = true;
+        float progress;
+        Color nextColor = DefaultColorScheme;
 
-        Color nextColor;
-
-        if (gameMode == null)
+        if (currentGroup != null)
         {
-            nextColor = DefaultColorScheme;
-        }
 
-        else nextColor = gameMode.Color;
-
-
-        float progress = 0;
-        currentGroup.blocksRaycasts = false;
-
-        while (progress < fadeOutTime)
-        {
-            currentGroup.alpha = Mathf.Lerp(1f, 0f, (progress / fadeOutTime));
-
-            progress += Time.deltaTime;
-
-            yield return null;
-        }
-
-        if (gameMode != null)
-        {
-            foreach (Image image in GameModeController.Instance.ColorImages)
+            if (gameMode != null)
             {
-                image.color = gameMode.Color;
+                nextColor = gameMode.Color;
             }
 
-            foreach (TMP_Text text in GameModeController.Instance.ColorText)
+            progress = 0;
+            currentGroup.blocksRaycasts = false;
+
+            while (progress < fadeOutTime)
             {
-                text.color = gameMode.Color;
-                text.gameObject.GetComponent<WordWobble>().Gradient = gameMode.Gradient;
+                currentGroup.alpha = Mathf.Lerp(1f, 0f, (progress / fadeOutTime));
+
+                progress += Time.deltaTime;
+
+                yield return null;
             }
 
-            GameModeController.Instance.StartCoroutine(GameModeController.Instance.ModeStart(gameMode));
+            if (gameMode != null)
+            {
+                foreach (Image image in GameModeController.Instance.ColorImages)
+                {
+                    image.color = gameMode.Color;
+                }
+
+                foreach (TMP_Text text in GameModeController.Instance.ColorText)
+                {
+                    text.color = gameMode.Color;
+                    text.gameObject.GetComponent<WordWobble>().Gradient = gameMode.Gradient;
+                }
+
+                GameModeController.Instance.StartCoroutine(GameModeController.Instance.ModeStart(gameMode));
+            }
+
+            currentGroup.alpha = 0;
+            currentGroup.gameObject.SetActive(false);
         }
 
-        currentGroup.alpha = 0;
         progress = 0;
-
-        currentGroup.gameObject.SetActive(false);
         nextGroup.gameObject.SetActive(true);
 
         while (progress < fadeInTime)

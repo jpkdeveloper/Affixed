@@ -57,7 +57,6 @@ public class GameModeController : MonoBehaviour
     public List<Image> ColorImages => colorImages;
     public List<TMP_Text> ColorText => colorText;
 
-    private Task<bool> loadSubstringsTask;
     TaskCoroutine timerTask;
 
     SubstringData currentSubstring;
@@ -81,12 +80,15 @@ public class GameModeController : MonoBehaviour
     int previousSkippedComment;
     readonly List<GameObject> scoredWords = new();
 
-    private void Awake()
+    private SaveLoadManager saveLoadManager => SaveLoadManager.Instance;
+
+    private void Start()
     {
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
         }
+
         else
         {
             DontDestroyOnLoad(gameObject);
@@ -94,14 +96,19 @@ public class GameModeController : MonoBehaviour
             Instance = this;
         }
 
-        SaveLoadManager.LoadGame();
-        UpdateScoresPage();
+        StartCoroutine(LoadGameThenStart());
 
     }
 
-    private void Start()
+    public IEnumerator LoadGameThenStart()
     {
-        //loadSubstringsTask = substrings.Load();
+        saveLoadManager.LoadGame();
+        UpdateScoresPage();
+        SubstringStorage.Instance.StartLoadDifficulties();
+
+        yield return new WaitForSeconds(2);
+
+        StartCoroutine(MenuController.Instance.Transition(MenuController.Instance.LoadingGroup, MenuController.Instance.MainGroup));
     }
 
     public IEnumerator ModeStart(GameModeSO gameMode)
@@ -129,6 +136,13 @@ public class GameModeController : MonoBehaviour
         int words = 0;
         int skips = 0;
 
+        gameplayComments.text = "Setting Up";
+        substringText.text = "...";
+
+        //Initial Substring
+        yield return StartCoroutine(LoadNewSubstring());
+
+        gameplayComments.text = "Get Ready!";
         float countDown = 4;
         while ((int)countDown > 0)
         {
@@ -137,7 +151,10 @@ public class GameModeController : MonoBehaviour
 
             yield return null;
         }
-        
+
+        //Initial Substring
+        yield return StartCoroutine(DisplayNewSubstring());
+
         //Set default bool values
         isPlaying = true;
         isSkiping = false;
@@ -145,21 +162,17 @@ public class GameModeController : MonoBehaviour
         isExiting = false;
 
         gameplayComments.text = "Go!";
-        yield return StartCoroutine(NewSubstring(gameMode));
 
         scoreText.text = string.Format("Score: {0}", score.ToString());
         HashSet<string> inputAnswers = new();
 
-        timerTask = new(GameTimer(gameMode.MaxTime));
+        //timerTask = new(GameTimer(gameMode.MaxTime));
+
+        timerTask = new(GameTimer(10));
 
         while (timerTask.Running)
         {
             int numChars = inputTextField.text.Length;
-
-            //if (Event.current.isKey && Event.current.type == EventType.KeyDown)
-            //{
-            //    Debug.Log(Event.current.keyCode);
-            //}
 
             if (numChars > MAX_CHARS)
             {
@@ -191,7 +204,9 @@ public class GameModeController : MonoBehaviour
 
                 gameplayComments.text = skippedComments[index];
 
-                yield return StartCoroutine(NewSubstring(gameMode));
+                yield return StartCoroutine(LoadNewSubstring());
+                yield return StartCoroutine(DisplayNewSubstring());
+
                 isSkiping = false;
                 skips++;
             }
@@ -206,6 +221,7 @@ public class GameModeController : MonoBehaviour
                 {
                     // continue
                 }
+
                 else if (currentSubstring.answers.Contains(input))
                 {
                     inputAnswers.Add(input);
@@ -253,9 +269,8 @@ public class GameModeController : MonoBehaviour
 
                     wordComponents[2].text = input.Length.ToString();
 
-
-
-                    yield return StartCoroutine(NewSubstring(gameMode));
+                    yield return StartCoroutine(LoadNewSubstring());
+                    yield return StartCoroutine(DisplayNewSubstring());
 
                 }
 
@@ -318,24 +333,24 @@ public class GameModeController : MonoBehaviour
         switch (gameMode.ID)
         {
             case 1:
-                if (SaveLoadManager.saveData.casualTopScore.score < score)
-                    SaveLoadManager.saveData.casualTopScore = scoreTuple;
+                if (saveLoadManager.saveData.casualTopScore.score < score)
+                    saveLoadManager.saveData.casualTopScore = scoreTuple;
                 break;
             case 2:
-                if (SaveLoadManager.saveData.normalTopScore.score < score)
-                    SaveLoadManager.saveData.normalTopScore = scoreTuple;
+                if (saveLoadManager.saveData.normalTopScore.score < score)
+                    saveLoadManager.saveData.normalTopScore = scoreTuple;
                 break;
             case 3:
-                if (SaveLoadManager.saveData.advanceTopScore.score < score)
-                    SaveLoadManager.saveData.advanceTopScore = scoreTuple;
+                if (saveLoadManager.saveData.advanceTopScore.score < score)
+                    saveLoadManager.saveData.advanceTopScore = scoreTuple;
                 break;
         }
 
-        Array.Copy(SaveLoadManager.saveData.previousScores, 0, SaveLoadManager.saveData.previousScores, 1, MAX_SCORES - 1);
+        Array.Copy(saveLoadManager.saveData.previousScores, 0, saveLoadManager.saveData.previousScores, 1, MAX_SCORES - 1);
 
-        SaveLoadManager.saveData.previousScores[0] = scoreTuple;
+        saveLoadManager.saveData.previousScores[0] = scoreTuple;
 
-        SaveLoadManager.Save();
+        saveLoadManager.Save();
         UpdateScoresPage();
 
         yield return StartCoroutine((MenuController.Instance.Transition(
@@ -345,10 +360,16 @@ public class GameModeController : MonoBehaviour
         yield break;
     }
 
-    public IEnumerator NewSubstring(GameModeSO gameMode)
+    public IEnumerator LoadNewSubstring()
     {
-        var task = Task.Run(async () => await substrings.GetNextSubstringAsync());
-        currentSubstring = task.Result;
+        yield return StartCoroutine(substrings.LoadNextSubstring(substrings =>
+        {
+            currentSubstring = substrings;
+        }));
+    }
+
+    public IEnumerator DisplayNewSubstring()
+    {
 
         float counter = 0;
 
@@ -362,8 +383,8 @@ public class GameModeController : MonoBehaviour
         }
 
         substringText.text = currentSubstring.substring;
-
         counter = 0;
+        yield return null;
 
         while (counter < 0.3f)
         {
@@ -399,31 +420,31 @@ public class GameModeController : MonoBehaviour
     {
         var temp = casualTopScoreDisplay.GetComponentsInChildren<TMP_Text>();
         temp[0].text = "Casual";
-        temp[1].text = (SaveLoadManager.saveData.casualTopScore.score).ToString();
-        temp[2].text = (SaveLoadManager.saveData.casualTopScore.words).ToString();
-        temp[3].text = (SaveLoadManager.saveData.casualTopScore.skips).ToString();
+        temp[1].text = (saveLoadManager.saveData.casualTopScore.score).ToString();
+        temp[2].text = (saveLoadManager.saveData.casualTopScore.words).ToString();
+        temp[3].text = (saveLoadManager.saveData.casualTopScore.skips).ToString();
 
         temp = normalTopScoreDisplay.GetComponentsInChildren<TMP_Text>();
         temp[0].text = "Normal";
-        temp[1].text = (SaveLoadManager.saveData.normalTopScore.score).ToString();
-        temp[2].text = (SaveLoadManager.saveData.normalTopScore.words).ToString();
-        temp[3].text = (SaveLoadManager.saveData.normalTopScore.skips).ToString();
+        temp[1].text = (saveLoadManager.saveData.normalTopScore.score).ToString();
+        temp[2].text = (saveLoadManager.saveData.normalTopScore.words).ToString();
+        temp[3].text = (saveLoadManager.saveData.normalTopScore.skips).ToString();
 
         temp = advanceTopScoreDisplay.GetComponentsInChildren<TMP_Text>();
         temp[0].text = "Advance";
-        temp[1].text = (SaveLoadManager.saveData.advanceTopScore.score).ToString();
-        temp[2].text = (SaveLoadManager.saveData.advanceTopScore.words).ToString();
-        temp[3].text = (SaveLoadManager.saveData.advanceTopScore.skips).ToString();
+        temp[1].text = (saveLoadManager.saveData.advanceTopScore.score).ToString();
+        temp[2].text = (saveLoadManager.saveData.advanceTopScore.words).ToString();
+        temp[3].text = (saveLoadManager.saveData.advanceTopScore.skips).ToString();
 
         int i = 0;
         foreach (GameObject GO in previousScoresDisplay)
         {
             var tempArr = GO.GetComponentsInChildren<TMP_Text>();
 
-            tempArr[0].text = (SaveLoadManager.saveData.previousScores[i].mode).ToString();
-            tempArr[1].text = (SaveLoadManager.saveData.previousScores[i].score).ToString();
-            tempArr[2].text = (SaveLoadManager.saveData.previousScores[i].words).ToString();
-            tempArr[3].text = (SaveLoadManager.saveData.previousScores[i].skips).ToString();
+            tempArr[0].text = (saveLoadManager.saveData.previousScores[i].mode).ToString();
+            tempArr[1].text = (saveLoadManager.saveData.previousScores[i].score).ToString();
+            tempArr[2].text = (saveLoadManager.saveData.previousScores[i].words).ToString();
+            tempArr[3].text = (saveLoadManager.saveData.previousScores[i].skips).ToString();
 
             i++;
         }

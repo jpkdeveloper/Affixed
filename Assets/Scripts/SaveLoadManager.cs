@@ -1,46 +1,63 @@
 using UnityEngine;
 using System.IO;
+using System.Runtime.InteropServices;
 
-public static class SaveLoadManager
+public class SaveLoadManager : MonoBehaviour
 {
-    public static SaveData saveData = new();
+    public static SaveLoadManager Instance;
+
+    public SaveData saveData = new();
 
     public const string SaveDirectory = "/data/";
     public const string FileName = "scores.json";
 
-    static readonly string fullPath;
-    static readonly string directory;
+    static string fullPath;
+    static string directory;
 
-    static SaveLoadManager()
+    [DllImport("__Internal")]
+    private static extern void SyncFiles();
+    //
+
+    private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+        }
+
+        else
+        {
+            DontDestroyOnLoad(gameObject);
+            // Save an internal reference to the first instance of this class
+            Instance = this;
+        }
+
         fullPath = Application.persistentDataPath + SaveDirectory + FileName;
         directory = Application.persistentDataPath + SaveDirectory;
 
         if (!Directory.Exists(directory))
         {
             Directory.CreateDirectory(directory);
+            SyncFiles();
         }
 
         if(!File.Exists(fullPath))
         {
             Save();
         }
-
-        Debug.Log(fullPath);
     }
 
-    public static bool Save()
+    public bool Save()
     {
         string json = JsonUtility.ToJson(saveData, true);
 
         File.WriteAllText(fullPath, json);
-
-        //GUIUtility.systemCopyBuffer = dir + FileName;
+        SyncFiles();
 
         return true;
     }
 
-    public static bool LoadGame()
+    public bool LoadGame()
     {
 
         SaveData tempData;
