@@ -133,30 +133,44 @@ public class SubstringStorage : MonoBehaviour
 
     public SubstringData LoadNextSubstring()
     {
-        string substring = difficultyData[(int)currentDifficulty].substrings[rng.Next(difficultyData[(int)currentDifficulty].substrings.Length)];
+        string[] pool = difficultyData?[(int)currentDifficulty].substrings;
 
-        TextAsset text = bundleRef.LoadAsset<TextAsset>(bundleStringsPath + substring + "_.bytes");
-
-        // Get the names of all assets in the bundle
-        string[] assetNames = bundleRef.GetAllAssetNames();
-
-        foreach(var assetName in assetNames)
+        if (bundleRef != null && pool != null && pool.Length > 0)
         {
-            Debug.Log(assetName);
+            // Retry a few times in case a substring is missing from the bundle or fails to load
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                string substring = pool[rng.Next(pool.Length)];
+
+                try
+                {
+                    TextAsset text = bundleRef.LoadAsset<TextAsset>(bundleStringsPath + substring + "_.bytes");
+                    if (text == null)
+                    {
+                        Debug.LogWarning("Missing substring asset: " + substring);
+                        continue;
+                    }
+
+                    BinaryFormatter bf = new BinaryFormatter();
+                    SubstringRawData substringRawData = (SubstringRawData)bf.Deserialize(new MemoryStream(text.bytes));
+
+                    return nextSubstrings[(int)currentDifficulty] = new()
+                    {
+                        substring = substringRawData.substring,
+                        difficulty = substringRawData.difficulty,
+                        answers = new(substringRawData.answers ?? new string[0])
+                    };
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("Failed to load substring '" + substring + "': " + e.Message);
+                }
+            }
         }
 
-        // Output the number of assets in the bundle
-        Debug.Log("Number of assets in the bundle: " + assetNames.Length);
-
-        BinaryFormatter bf = new BinaryFormatter();
-        SubstringRawData substringRawData = (SubstringRawData)bf.Deserialize(new MemoryStream(text.bytes));
-
-        return nextSubstrings[(int)currentDifficulty] = new()
-        {
-            substring = substringRawData.substring,
-            difficulty = substringRawData.difficulty,
-            answers = new(substringRawData.answers)
-        };
+        // Fallback so the game keeps running instead of throwing; the player can skip this one
+        Debug.LogError("Could not load a substring; using fallback.");
+        return new SubstringData { substring = "?", difficulty = (int)currentDifficulty, answers = new HashSet<string>() };
     }
 
     private IEnumerator LoadSubstringBundle()

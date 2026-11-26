@@ -64,18 +64,50 @@ public class SaveLoadManager : MonoBehaviour
     public bool LoadGame()
     {
 
-        SaveData tempData;
+        SaveData tempData = null;
 
         if (File.Exists(fullPath))
         {
-            string json = File.ReadAllText(fullPath);
-            tempData = JsonUtility.FromJson<SaveData>(json);
+            try
+            {
+                string json = File.ReadAllText(fullPath);
+                tempData = JsonUtility.FromJson<SaveData>(json);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("Could not read save file, using defaults: " + e.Message);
+            }
         }
 
         else
         {
             Debug.LogError("Save file does not exists");
             return false;
+        }
+
+        // Corrupt/empty save: keep the default data instead of null
+        if (tempData == null) return false;
+
+        // Repair anything missing so the rest of the game never hits a null
+        tempData.casualTopScore ??= new("Casual", 0, 0, 0);
+        tempData.normalTopScore ??= new("Normal", 0, 0, 0);
+        tempData.advanceTopScore ??= new("Advance", 0, 0, 0);
+
+        const int ScoreSlots = 6;
+        if (tempData.previousScores == null || tempData.previousScores.Length != ScoreSlots)
+        {
+            var fixedScores = new ScoreTuple[ScoreSlots];
+            for (int i = 0; i < ScoreSlots; i++)
+            {
+                fixedScores[i] = tempData.previousScores != null && i < tempData.previousScores.Length
+                    ? tempData.previousScores[i] : null;
+            }
+            tempData.previousScores = fixedScores;
+        }
+
+        for (int i = 0; i < ScoreSlots; i++)
+        {
+            tempData.previousScores[i] ??= new ScoreTuple();
         }
 
         saveData = tempData;
