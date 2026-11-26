@@ -7,7 +7,6 @@ using System;
 using System.Collections;
 using Better.StreamingAssets;
 using System.Runtime.Serialization.Formatters.Binary;
-using System.Threading.Tasks;
 
 public enum Difficulty
 {
@@ -67,6 +66,10 @@ public class SubstringStorage : MonoBehaviour
     public bool HasLoaded => hasLoaded;
     private bool hasLoaded = false;
 
+    string assetsPath;
+    string assetBundlePath;
+    AssetBundle bundleRef;
+    string bundleStringsPath;
 
     private void Awake()
     {
@@ -81,16 +84,22 @@ public class SubstringStorage : MonoBehaviour
             // Save an internal reference to the first instance of this class
             Instance = this;
         }
+
+        assetsPath = Application.streamingAssetsPath;
+
+        assetBundlePath = Path.Combine(assetsPath, "substrings");
+        bundleStringsPath = "assets/substrings/";
     }
 
-    public void StartLoadDifficulties()
+    public IEnumerator StartLoadDifficulties()
     {
+        yield return LoadSubstringBundle();
         nextSubstrings = new SubstringData[difficultyFilenames.Length];
         difficultyData = new DifficultyData[difficultyFilenames.Length];
 
-        StartCoroutine(LoadDifficultyCoroutine(Difficulty.Easy));
-        StartCoroutine(LoadDifficultyCoroutine(Difficulty.Medium));
-        StartCoroutine(LoadDifficultyCoroutine(Difficulty.Hard));
+        yield return StartCoroutine(LoadDifficultyCoroutine(Difficulty.Easy));
+        yield return StartCoroutine(LoadDifficultyCoroutine(Difficulty.Medium));
+        yield return StartCoroutine(LoadDifficultyCoroutine(Difficulty.Hard));
 
         hasLoaded = true;
 
@@ -122,33 +131,84 @@ public class SubstringStorage : MonoBehaviour
         currentDifficulty = difficulty;
     }
 
-    public IEnumerator LoadNextSubstring(Action<SubstringData> callback)
+    public SubstringData LoadNextSubstring()
     {
         string substring = difficultyData[(int)currentDifficulty].substrings[rng.Next(difficultyData[(int)currentDifficulty].substrings.Length)];
-        string filePath = Path.Combine(Application.streamingAssetsPath, "substrings", substring + "_.bytes");
 
-        UnityWebRequest request = UnityWebRequest.Get(filePath);
+        TextAsset text = bundleRef.LoadAsset<TextAsset>(bundleStringsPath + substring + "_.bytes");
+
+        // Get the names of all assets in the bundle
+        string[] assetNames = bundleRef.GetAllAssetNames();
+
+        foreach(var assetName in assetNames)
+        {
+            Debug.Log(assetName);
+        }
+
+        // Output the number of assets in the bundle
+        Debug.Log("Number of assets in the bundle: " + assetNames.Length);
+
+        BinaryFormatter bf = new BinaryFormatter();
+        SubstringRawData substringRawData = (SubstringRawData)bf.Deserialize(new MemoryStream(text.bytes));
+
+        return nextSubstrings[(int)currentDifficulty] = new()
+        {
+            substring = substringRawData.substring,
+            difficulty = substringRawData.difficulty,
+            answers = new(substringRawData.answers)
+        };
+    }
+
+    private IEnumerator LoadSubstringBundle()
+    {
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        UnityWebRequest request = UnityWebRequestAssetBundle.GetAssetBundle(assetBundlePath);
         yield return request.SendWebRequest();
 
-        if (request.result == UnityWebRequest.Result.Success)
+        if (request.result == UnityWebRequest.Result.ConnectionError || request.result == UnityWebRequest.Result.ProtocolError)
         {
-            BinaryFormatter bf = new BinaryFormatter();
-            SubstringRawData substringRawData = (SubstringRawData)bf.Deserialize(new MemoryStream(request.downloadHandler.data));
-
-            callback?.Invoke(nextSubstrings[(int)currentDifficulty] = new()
-            {
-                substring = substringRawData.substring,
-                difficulty = substringRawData.difficulty,
-                answers = new(substringRawData.answers)
-            });
+            Debug.LogError(request.error);
         }
 
         else
         {
-            Debug.LogError("Failed to load next substring: " + request.error);
+            // Get downloaded asset bundle
+            bundleRef = DownloadHandlerAssetBundle.GetContent(request);
         }
-
+#else
+      var assetBundleCreateRequest = AssetBundle.LoadFromFileAsync(assetBundlePath);
+      yield return assetBundleCreateRequest;
+      bundleRef = assetBundleCreateRequest.assetBundle;
+#endif
     }
+
+    //private IEnumerator UnzipBytes()
+    //{
+    //    string extractPath = Application.streamingAssetsPath;
+    //    string filePath = Path.Combine(extractPath, "substrings");
+    //    string zipFilePath = Path.Combine(extractPath, "substringsZIP.zip");
+
+    //    if (!File.Exists(filePath))
+    //    {
+    //        UnityWebRequest request = UnityWebRequest.Get(zipFilePath);
+    //        yield return request.SendWebRequest();
+
+    //        if (request.result == UnityWebRequest.Result.Success)
+    //        {
+
+    //            ZipFile.ExtractToDirectory(zipFilePath, extractPath);
+    //            Debug.Log("Extraction complete!");
+
+    //        }
+
+    //        else
+    //        {
+    //            Debug.LogError("Failed to check Zip files at: " + request.error);
+    //        }
+    //    }
+    //}
+
 
 
     private void OnSerializeSubstringData()

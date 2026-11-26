@@ -4,9 +4,6 @@ using UnityEngine;
 using TMPro;
 using System;
 using UnityEngine.UI;
-using System.Threading.Tasks;
-using System.Linq;
-using UnityEngine.InputSystem;
 
 
 public class GameModeController : MonoBehaviour
@@ -102,13 +99,13 @@ public class GameModeController : MonoBehaviour
 
     public IEnumerator LoadGameThenStart()
     {
+        yield return StartCoroutine(SubstringStorage.Instance.StartLoadDifficulties());
+
         saveLoadManager.LoadGame();
         UpdateScoresPage();
-        SubstringStorage.Instance.StartLoadDifficulties();
+        yield return new WaitForSeconds(1);
 
-        yield return new WaitForSeconds(2);
-
-        StartCoroutine(MenuController.Instance.Transition(MenuController.Instance.LoadingGroup, MenuController.Instance.MainGroup));
+        yield return StartCoroutine(MenuController.Instance.Transition(MenuController.Instance.LoadingGroup, MenuController.Instance.MainGroup));
     }
 
     public IEnumerator ModeStart(GameModeSO gameMode)
@@ -140,7 +137,7 @@ public class GameModeController : MonoBehaviour
         substringText.text = "...";
 
         //Initial Substring
-        yield return StartCoroutine(LoadNewSubstring());
+        currentSubstring = substrings.LoadNextSubstring();
 
         gameplayComments.text = "Get Ready!";
         float countDown = 4;
@@ -166,9 +163,9 @@ public class GameModeController : MonoBehaviour
         scoreText.text = string.Format("Score: {0}", score.ToString());
         HashSet<string> inputAnswers = new();
 
-        //timerTask = new(GameTimer(gameMode.MaxTime));
+        timerTask = new(GameTimer(gameMode.MaxTime));
 
-        timerTask = new(GameTimer(10));
+        //timerTask = new(GameTimer(10));
 
         while (timerTask.Running)
         {
@@ -204,7 +201,7 @@ public class GameModeController : MonoBehaviour
 
                 gameplayComments.text = skippedComments[index];
 
-                yield return StartCoroutine(LoadNewSubstring());
+                currentSubstring = substrings.LoadNextSubstring();
                 yield return StartCoroutine(DisplayNewSubstring());
 
                 isSkiping = false;
@@ -269,7 +266,7 @@ public class GameModeController : MonoBehaviour
 
                     wordComponents[2].text = input.Length.ToString();
 
-                    yield return StartCoroutine(LoadNewSubstring());
+                    currentSubstring = substrings.LoadNextSubstring();
                     yield return StartCoroutine(DisplayNewSubstring());
 
                 }
@@ -358,14 +355,6 @@ public class GameModeController : MonoBehaviour
             MenuController.Instance.ResultGroup)));
 
         yield break;
-    }
-
-    public IEnumerator LoadNewSubstring()
-    {
-        yield return StartCoroutine(substrings.LoadNextSubstring(substrings =>
-        {
-            currentSubstring = substrings;
-        }));
     }
 
     public IEnumerator DisplayNewSubstring()

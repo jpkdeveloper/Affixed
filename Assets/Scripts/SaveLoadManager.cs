@@ -8,16 +8,18 @@ public class SaveLoadManager : MonoBehaviour
 
     public SaveData saveData = new();
 
-    public const string SaveDirectory = "/data/";
+    public const string SaveDirectory = "idbfs/affix/";
     public const string FileName = "scores.json";
 
     static string fullPath;
     static string directory;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")]
     private static extern void SyncFiles();
-    //
+#endif
 
+    //
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -32,13 +34,12 @@ public class SaveLoadManager : MonoBehaviour
             Instance = this;
         }
 
-        fullPath = Application.persistentDataPath + SaveDirectory + FileName;
-        directory = Application.persistentDataPath + SaveDirectory;
+        fullPath = SaveDirectory + FileName;
+        directory = SaveDirectory;
 
         if (!Directory.Exists(directory))
         {
             Directory.CreateDirectory(directory);
-            SyncFiles();
         }
 
         if(!File.Exists(fullPath))
@@ -52,7 +53,10 @@ public class SaveLoadManager : MonoBehaviour
         string json = JsonUtility.ToJson(saveData, true);
 
         File.WriteAllText(fullPath, json);
+
+#if UNITY_WEBGL && !UNITY_EDITOR
         SyncFiles();
+#endif
 
         return true;
     }
